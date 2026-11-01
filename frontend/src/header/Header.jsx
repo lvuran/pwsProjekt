@@ -1,22 +1,31 @@
 import './Header.css';
+import { useState } from 'react';
 
 function Header(){
+
+    const [isOpen, setIsOpen] = useState(false);
+    function openNav() {
+        setIsOpen(true);
+    }
+
+    function closeNav() {
+        setIsOpen(false);
+    }
+
     return(
         <>
 
-            <div className="container">
-                <div class="row">
-                    <div className="col-sm-2" id="headerItem">
-                        <p>Prvi</p>
-                    </div>
-                    <div className="col-sm-2" id="headerItem">
-                        <p>Drugi</p>
-                    </div>
-                    <div className="col-sm-2" id="headerItem">
-                        <p>Treci</p>
-                    </div>
-                </div>
+            <div id="mySidenav" className="sidenav" style={{ width: isOpen ? "350px" : "0" }}>
+                <a href="#" className="closeButton" onClick={closeNav}>&times;</a>
+                <a href="#">Pregled katastrofa</a>
+                <a href="#">Prijavi katastrofu</a>
+                <a href="#">Humanitarna pomoć</a>
+                <a href="#">Profil</a>
             </div>
+
+
+            <span className="openButton" onClick={openNav}>&#9776;</span>
+
         </>
         
 
