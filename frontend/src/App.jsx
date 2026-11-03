@@ -5,7 +5,7 @@ import HomePage from './homePage/HomePage'
 
 function App() {
   return(
-    <HomePage></HomePage>
+    <p>bbbb</p>
   );
 }
 
