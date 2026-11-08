@@ -1,10 +1,11 @@
 import Header from "../header/Header"
+import LoginPage from '../loginPage/LoginPage'
 
 function HomePage(){
     return(
         <>
             <Header></Header>
-            <p>aaaaaaaa</p>
+
         </>
     );
 }

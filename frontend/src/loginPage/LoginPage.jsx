@@ -1,0 +1,87 @@
+import './LoginPage.css';
+import Header from '../header/Header'
+import { useState } from "react";
+
+function LoginPage(){
+
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [submitted, setSubmitted] = useState(false);
+
+    const isFormValid = () => {
+        return username.trim() !== "" && password.trim() !== "";
+    };
+
+    const Login = (e) => {
+        e.preventDefault();
+        setSubmitted(true);
+
+        if (!isFormValid()) {
+            //setError("Molimo unesite korisničko ime i lozinku.");
+            return;
+        }
+
+        setError("");
+
+        console.log("Username:", username);
+        console.log("Password:", password);
+    };
+
+    return(
+
+        <>
+        <Header /><div className="container mt-5">
+        
+
+
+        {error && <div className="alert alert-danger">{error}</div>}
+
+      <form className="row g-3" onSubmit={Login}>
+      
+        <div className="row h-100 justify-content-center align-items-center">
+            <h2 className="mb-4">Prijava</h2>
+            <div className="col-md-6">
+            <label htmlFor="username" className="form-label">Korisničko ime</label>
+            <input
+                type="text"
+                className={`form-control ${submitted ? (username.trim() === "" ? "is-invalid" : "is-valid") : ""}`}
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)} />
+            {submitted && username.trim() === "" && <div className="invalid-feedback">Korisničko ime je obavezno.</div>}
+            </div>
+        </div>
+
+
+
+        
+        <div className="row h-100 justify-content-center align-items-center">
+            <div className="col-md-6">
+            <label htmlFor="password" className="form-label">Lozinka</label>
+            <input
+                type="password"
+                className={`form-control ${submitted ? (password.trim() === "" ? "is-invalid" : "is-valid") : ""}`}
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)} />
+            {submitted && password.trim() === "" && <div className="invalid-feedback">Lozinka je obavezna.</div>}
+            </div>
+        </div>
+
+
+
+       
+        <div className="col-12 mb-4">
+          <button type="submit" className="btn btn-primary px-4 mb-4">
+            Prijava
+          </button>
+        </div>
+      </form>
+    </div>
+        </>
+    );
+
+}
+
+export default LoginPage;
