@@ -1,6 +1,7 @@
 import './LoginPage.css';
 import Header from '../header/Header'
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function LoginPage(){
 
@@ -78,6 +79,12 @@ function LoginPage(){
           </button>
         </div>
       </form>
+
+      <div className="row h-100 justify-content-center align-items-center">
+        <p>Nemate profil? <Link to="/registrationPage">Registracija</Link></p>
+      </div>
+
+
     </div>
         </>
     );

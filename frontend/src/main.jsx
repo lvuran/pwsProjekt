@@ -6,11 +6,13 @@ import 'bootstrap/dist/css/bootstrap.css';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom'
 import HomePage from './homePage/HomePage.jsx';
 import LoginPage from './loginPage/LoginPage.jsx';
+import RegistrationPage from './registrationPage/RegistrationPage.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
   {path:'/homePage', element:<HomePage />},
-  {path:'/loginPage', element:<LoginPage />}
+  {path:'/loginPage', element:<LoginPage />},
+  {path:'/registrationPage', element:<RegistrationPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(
