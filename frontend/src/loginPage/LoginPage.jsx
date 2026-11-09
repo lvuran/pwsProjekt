@@ -2,6 +2,7 @@ import './LoginPage.css';
 import Header from '../header/Header'
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import GoogleAuth from '../components/GoogleAuth';
 
 function LoginPage(){
 
@@ -86,6 +87,8 @@ function LoginPage(){
 
 
     </div>
+
+        <GoogleAuth></GoogleAuth>
         </>
     );
 
