@@ -1,6 +1,10 @@
 package tvz.hr.pws.projekt.service.implementation;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.model.AppUser;
@@ -10,7 +14,9 @@ import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.UserService;
 
 import java.util.List;
+import java.util.Optional;
 
+@Service
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -66,26 +72,7 @@ public class UserServiceImpl implements UserService {
         return true;
     }
 
-    @Override
-    public List<AppUserDTO> find(String find) {
-        String[] parts = find.trim().split("\\s+");
 
-        String name = parts.length > 0 ? parts[0] : "";
-        String surname = parts.length > 1 ? parts[1] : "";
-
-        List<AppUser> users;
-
-        if (!name.isBlank() && !surname.isBlank()) {
-            users = userRepository.findByNameContainingIgnoreCaseAndSurnameContainingIgnoreCase(name, surname);
-        } else if (surname.isBlank()) {
-            users = userRepository.findByNameContainingIgnoreCaseOrSurnameContainingIgnoreCase(name, name);
-
-        } else {
-            users = userRepository.findAll();
-        }
-        List<AppUserDTO> dtos = users.stream().map(r-> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum()) ).toList();
-        return dtos;
-    }
 
 
     @Override
@@ -106,5 +93,40 @@ public class UserServiceImpl implements UserService {
     public List<AppUserDTO> findAll() {
         return userRepository.findAll().stream().map(r -> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum())).toList();
     }
+
+    @Override
+    public Boolean update(AppUserDTO user) {
+            Optional<AppUser> user1 = userRepository.findById(user.getId());
+            if (user1.isPresent()) {
+                user1.get().setUsername(user.getUsername());
+                user1.get().setPhoneNum(user.getPhoneNum());
+                user1.get().setName(user.getName());
+                user1.get().setSurname(user.getSurname());
+                user1.get().setEmail(user.getEmail());
+                user1.get().setAddress(user.getAddress());
+                user1.get().setBirthdate(user.getBirthdate());
+                userRepository.save(user1.get());
+            }
+            return true;
+        }
+
+    @Override
+    public AppUser loadCurrentUser() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
+            String email = oauthToken.getPrincipal().getAttribute("email");
+            return userRepository.findByEmail(email);
+        }
+        return null;
+    }
+
+    @Override
+    public AppUser changeUserRole(Role newRole) {
+        AppUser user = loadCurrentUser();
+        user.setRole(newRole);
+        return userRepository.save(user);
+    }
+
 
 }

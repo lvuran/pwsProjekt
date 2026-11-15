@@ -1,0 +1,141 @@
+package tvz.hr.pws.projekt.service.implementation;
+
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.stereotype.Service;
+import tvz.hr.pws.projekt.dto.NotificationDTO;
+import tvz.hr.pws.projekt.model.AppUser;
+import tvz.hr.pws.projekt.model.Notification;
+import tvz.hr.pws.projekt.repository.NotificationRepository;
+import tvz.hr.pws.projekt.repository.UserRepository;
+import tvz.hr.pws.projekt.service.LogsService;
+import tvz.hr.pws.projekt.service.NotificationService;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class NotificationServiceImpl implements NotificationService {
+    private final NotificationRepository notificationRepository;
+    private final UserRepository userRepository;
+    private final LogsService logsService;
+
+    public NotificationServiceImpl(NotificationRepository notificationRepository, UserRepository userRepository, LogsService logsService) {
+        this.notificationRepository = notificationRepository;
+        this.userRepository = userRepository;
+        this.logsService = logsService;
+    }
+
+
+    @Override
+    public Boolean createNotification(NotificationDTO notificationDTO) {
+        Notification notification = new Notification();
+        notification.setTitle(notificationDTO.getTitle());
+        notification.setDescription(notificationDTO.getDescription());
+        Optional<AppUser> user = userRepository.findById(notificationDTO.getUserId());
+        user.ifPresent(notification::setUser);
+        notification.setPosted(LocalDateTime.now());
+        notification.setActive(true);
+        notificationRepository.save(notification);
+        logsService.save(
+                "INFO",
+                "PostService",
+                "Nova obavijest ."
+                        + ", Korisnik=" + notification.getUser().getId()
+                        + ", Naslov=" + notification.getTitle(),
+                null
+        );
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public NotificationDTO fetchNotificationById(Long notificationId) {
+        try {
+            NotificationDTO notification = notificationRepository.findById(notificationId).map(this::mapDTO).orElseThrow(()-> new RuntimeException("Notification not found"));
+            return notification;
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+
+    }
+
+    @Override
+    public Boolean updateNotification(NotificationDTO notification) {
+        try {
+            Notification notification1 = notificationRepository.findById(notification.getId()).orElseThrow(()-> new RuntimeException("Obavijest nije pronađena"));
+            notification1.setPosted(LocalDateTime.now());
+            notification1.setDescription(notification.getDescription());
+            notification1.setTitle(notification.getTitle());
+            AppUser user = userRepository.getReferenceById(notification.getUserId());
+            notification1.setUser(user);
+            notificationRepository.save(notification1);
+            return Boolean.TRUE;
+        } catch (Exception e){
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+
+    }
+
+    @Override
+    public Boolean deleteNotification(Long id) {
+        try {
+            Notification notification = notificationRepository.findById(id).orElseThrow(()-> new RuntimeException("Obavijest nije pronadena" + id));
+            notificationRepository.delete(notification);
+            return Boolean.TRUE;
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+
+    }
+
+    @Override
+    public List<NotificationDTO> getAllNotifications() {
+        return mapDtos(notificationRepository.findAll().stream().filter(r -> r.getActive()).toList());
+    }
+
+    @Override
+    public Boolean deactivateNotification(Long id) {
+        try {
+            Notification notification = notificationRepository.findById(id).orElseThrow(() -> new RuntimeException("Obavijest nije pronadena"));
+            notification.setActive(false);
+            notificationRepository.save(notification);
+            return Boolean.TRUE;
+        } catch (Exception e){
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+    }
+
+
+    private List<NotificationDTO> mapDtos(List<Notification> notifications){
+        List<NotificationDTO> dtos = notifications.stream().map(this::mapDTO
+        ).toList();
+        return dtos;
+    }
+
+    private NotificationDTO mapDTO(Notification notification) {
+        return new NotificationDTO(
+                notification.getId(),
+                notification.getTitle(),
+                notification.getDescription(),
+                notification.getUser().getId(),
+                notification.getUser().getUsername(),
+                notification.getImagePath(),
+                notification.getType());
+    }
+}
