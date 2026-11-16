@@ -7,12 +7,14 @@ import {createBrowserRouter, RouterProvider} from 'react-router-dom'
 import HomePage from './homePage/HomePage.jsx';
 import LoginPage from './loginPage/LoginPage.jsx';
 import RegistrationPage from './registrationPage/RegistrationPage.jsx';
+import PostPage from './postPage/PostPage.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
   {path:'/homePage', element:<HomePage />},
   {path:'/loginPage', element:<LoginPage />},
-  {path:'/registrationPage', element:<RegistrationPage />}
+  {path:'/registrationPage', element:<RegistrationPage />},
+  {path:'/posts/:id', element:<PostPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(
