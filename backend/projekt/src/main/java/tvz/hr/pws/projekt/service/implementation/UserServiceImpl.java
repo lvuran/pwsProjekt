@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService {
         user1.setBirthdate(user.getBirthdate());
         user1.setEmail(user.getEmail());
         user1.setName(user.getName());
-        user1.setRole(user.getRole());
+        user1.setRole(Role.ROLE_USER);
         user1.setSurname(user.getSurname());
         user1.setPhoneNum(user.getPhoneNum());
         user1.setUsername(user.getUsername());
@@ -72,7 +72,27 @@ public class UserServiceImpl implements UserService {
         return true;
     }
 
-
+    @Override
+    public Boolean editorRegister(AppUserDTO user, PasswordDTO password) {
+        AppUser user1 = new AppUser();
+        user1.setAddress(user.getAddress());
+        user1.setBirthdate(user.getBirthdate());
+        user1.setEmail(user.getEmail());
+        user1.setName(user.getName());
+        user1.setRole(Role.ROLE_EDITOR);
+        user1.setSurname(user.getSurname());
+        user1.setPhoneNum(user.getPhoneNum());
+        user1.setUsername(user.getUsername());
+        user1.setPassword(passwordEncoder.encode(password.getPassword()));
+        userRepository.save(user1);
+        logsService.save(
+                "INFO",
+                "UserService",
+                "Novi korisnik " + user1.getUsername(),
+                null
+        );
+        return true;
+    }
 
 
     @Override

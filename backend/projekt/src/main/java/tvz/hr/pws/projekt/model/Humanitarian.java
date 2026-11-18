@@ -30,26 +30,23 @@ public class Humanitarian {
     @OneToMany(mappedBy = "humanitarian", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     private List<Stock> stocks = new ArrayList<>();
 
-    @OneToMany(mappedBy = "humanitarian", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
-    private List<Request> requests = new ArrayList<>();
-
     @ManyToMany(fetch= FetchType.EAGER)
     @JoinTable(name = "HUMANITARIAN_ACCEPTED",
             joinColumns = @JoinColumn(name = "HUMANITARIAN_ID"),
             inverseJoinColumns = @JoinColumn(name = "REQUEST_ID"))
     private List<Request> acceptedRequests = new ArrayList<>();
 
-    public Humanitarian(Long id, AppUser user, List<HelpType> helpTypes, List<Stock> stocks, List<Request> requests, List<Request> acceptedRequests) {
+    public Humanitarian(Long id, AppUser user, List<HelpType> helpTypes, List<Stock> stocks, List<Request> acceptedRequests) {
         this.id = id;
         this.user = user;
         this.helpTypes = helpTypes;
         this.stocks = stocks;
-        this.requests = requests;
         this.acceptedRequests = acceptedRequests;
     }
 
     public Humanitarian() {
     }
+
 
     public Long getId() {
         return id;
@@ -81,14 +78,6 @@ public class Humanitarian {
 
     public void setStocks(List<Stock> stocks) {
         this.stocks = stocks;
-    }
-
-    public List<Request> getRequests() {
-        return requests;
-    }
-
-    public void setRequests(List<Request> requests) {
-        this.requests = requests;
     }
 
     public List<Request> getAcceptedRequests() {

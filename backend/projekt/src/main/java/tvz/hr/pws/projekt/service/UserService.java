@@ -10,6 +10,7 @@ import java.util.List;
 public interface UserService {
     Boolean register(AppUserDTO user, PasswordDTO password);
     Boolean humanitarianRegister(AppUserDTO user, PasswordDTO password);
+    Boolean editorRegister(AppUserDTO appUserDTO,PasswordDTO passwordDTO);
     AppUserDTO findByUsername(String username);
     List<AppUserDTO> findAll();
     Boolean update(AppUserDTO user);

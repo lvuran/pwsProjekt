@@ -19,8 +19,9 @@ public class RequestDTO {
     private String address;
     private Long x;
     private Long y;
+    private Long humanitarianId;
 
-    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y) {
+    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Long humanitarianId) {
         this.id = id;
         this.userId = userId;
         this.helpType = helpType;
@@ -32,6 +33,7 @@ public class RequestDTO {
         this.address = address;
         this.x = x;
         this.y = y;
+        this.humanitarianId = humanitarianId;
     }
 
     public RequestDTO() {
@@ -123,5 +125,13 @@ public class RequestDTO {
 
     public void setY(Long y) {
         this.y = y;
+    }
+
+    public Long getHumanitarianId() {
+        return humanitarianId;
+    }
+
+    public void setHumanitarianId(Long humanitarianId) {
+        this.humanitarianId = humanitarianId;
     }
 }

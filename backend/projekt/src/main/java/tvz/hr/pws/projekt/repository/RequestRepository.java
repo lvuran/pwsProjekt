@@ -11,4 +11,5 @@ import java.util.List;
 @Repository
 public interface RequestRepository extends JpaRepository<Request, Long> {
     List<Request> findByHelpType(HelpType type);
+    List<Request> findByUserId(Long id);
 }

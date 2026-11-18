@@ -2,6 +2,7 @@ package tvz.hr.pws.projekt.service;
 
 import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.dto.StockDTO;
+import tvz.hr.pws.projekt.model.Request;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
 
 import java.util.List;
@@ -16,4 +17,5 @@ public interface RequestService {
     List<RequestDTO> getAllRequestsByUser(Long userId);
     Boolean deactivateRequest(Long id);
     List<RequestDTO> getAllRequestsByHelpType(HelpType type);
+    List<RequestDTO> mapDtos(List<Request> request);
 }

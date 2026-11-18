@@ -20,6 +20,10 @@ public class Request {
     @JoinColumn(name = "APPUSER_ID", nullable = false)
     private AppUser user;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "HUMANITARIAN_ID", nullable = true)
+    private Humanitarian humanitarian;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     private HelpType helpType;
@@ -48,9 +52,10 @@ public class Request {
     @Column
     private Long y;
 
-    public Request(Long id, AppUser user, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y) {
+    public Request(Long id, AppUser user, Humanitarian humanitarian, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y) {
         this.id = id;
         this.user = user;
+        this.humanitarian = humanitarian;
         this.helpType = helpType;
         this.title = title;
         this.description = description;
@@ -72,6 +77,8 @@ public class Request {
     public void setId(Long id) {
         this.id = id;
     }
+
+
 
     public AppUser getUser() {
         return user;
@@ -151,5 +158,13 @@ public class Request {
 
     public void setY(Long y) {
         this.y = y;
+    }
+
+    public Humanitarian getHumanitarian() {
+        return humanitarian;
+    }
+
+    public void setHumanitarian(Humanitarian humanitarian) {
+        this.humanitarian = humanitarian;
     }
 }

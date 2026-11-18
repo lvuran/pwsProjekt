@@ -31,13 +31,15 @@ public class AppUserController {
     }
 
     @Secured({"ROLE_ADMIN"})
-    @PostMapping("/libregister")
-    public ResponseEntity<Boolean> registerLibrarian(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password)
-    {
-        return ResponseEntity.ok(userService.humanitarianRegister(user, password));
+    @PostMapping("/register/editor")
+    public ResponseEntity<Boolean> registerEditor(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password) {
+        return ResponseEntity.ok(userService.editorRegister(user, password));
     }
 
-
+    @PostMapping("/register/humanitarian")
+    public ResponseEntity<Boolean> registerHumanitarian(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password) {
+        return ResponseEntity.ok(userService.humanitarianRegister(user, password));
+    }
 
     @PostMapping("/logout")
     public void logout(HttpServletRequest request, HttpServletResponse response) {
@@ -48,7 +50,6 @@ public class AppUserController {
     }
 
     @PatchMapping("/update")
-    @Secured({"ROLE_ADMIN", "ROLE_LIBRARIAN"})
     public ResponseEntity<Boolean> update(@RequestBody AppUserDTO user) {
         return ResponseEntity.ok(userService.update(user));
     }

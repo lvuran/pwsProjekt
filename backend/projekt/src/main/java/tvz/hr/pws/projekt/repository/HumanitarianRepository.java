@@ -8,4 +8,5 @@ import tvz.hr.pws.projekt.model.Humanitarian;
 
 @Repository
 public interface HumanitarianRepository extends JpaRepository<Humanitarian, Long> {
+    Humanitarian findByUserId(Long id);
 }

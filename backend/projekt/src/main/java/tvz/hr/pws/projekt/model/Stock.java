@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import org.antlr.v4.runtime.misc.NotNull;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
 
+@Entity
+@Table(name = "STOCK")
 public class Stock {
 
     @Id
