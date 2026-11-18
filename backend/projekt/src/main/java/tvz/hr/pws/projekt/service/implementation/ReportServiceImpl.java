@@ -1,0 +1,155 @@
+package tvz.hr.pws.projekt.service.implementation;
+
+
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.stereotype.Service;
+import tvz.hr.pws.projekt.dto.NotificationDTO;
+import tvz.hr.pws.projekt.dto.ReportDTO;
+import tvz.hr.pws.projekt.model.AppUser;
+import tvz.hr.pws.projekt.model.Notification;
+import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.repository.ReportRepository;
+import tvz.hr.pws.projekt.repository.UserRepository;
+import tvz.hr.pws.projekt.service.LogsService;
+import tvz.hr.pws.projekt.service.ReportService;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ReportServiceImpl implements ReportService {
+    private final ReportRepository reportRepository;
+    private final UserRepository userRepository;
+    private final LogsService logsService;
+
+    public ReportServiceImpl(ReportRepository reportRepository, UserRepository userRepository, LogsService logsService) {
+        this.reportRepository = reportRepository;;
+        this.userRepository = userRepository;
+        this.logsService = logsService;
+    }
+
+    @Override
+    public Boolean createReport(ReportDTO reportDTO) {
+        Report report = new Report();
+        report.setType(reportDTO.getType());
+        report.setDescription(reportDTO.getDescription());
+        report.setPlace(reportDTO.getPlace());
+        Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
+        user.ifPresent(report::setUser);
+        report.setPosted(LocalDateTime.now());
+        report.setActive(true);
+        report.setAddress(reportDTO.getAddress());
+        report.setX(reportDTO.getX());
+        report.setY(reportDTO.getY());
+        reportRepository.save(report);
+        logsService.save(
+                "INFO",
+                "PostService",
+                "Nova prijava ."
+                        + ", Korisnik=" + report.getUser().getId()
+                        + ", Opis=" + report.getDescription(),
+                null
+        );
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public ReportDTO fetchReportById(Long reportId) {
+        try {
+            ReportDTO report = reportRepository.findById(reportId).map(this::mapDTO).orElseThrow(()-> new RuntimeException("Report not found"));
+            return report;
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+    }
+
+    @Override
+    public Boolean updateReport(ReportDTO reportDTO) {
+        try {
+            Report report1 = reportRepository.findById(reportDTO.getId()).orElseThrow(()-> new RuntimeException("report nije pronađena"));
+            report1.setPosted(LocalDateTime.now());
+            report1.setType(reportDTO.getType());
+            report1.setDescription(reportDTO.getDescription());
+            report1.setPlace(reportDTO.getPlace());
+            Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
+            user.ifPresent(report1::setUser);
+            report1.setPosted(LocalDateTime.now());
+            report1.setActive(true);
+            report1.setAddress(reportDTO.getAddress());
+            report1.setX(reportDTO.getX());
+            report1.setY(reportDTO.getY());
+            reportRepository.save(report1);
+            return Boolean.TRUE;
+        } catch (Exception e){
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+
+    }
+
+    @Override
+    public Boolean deleteReport(Long id) {
+        try {
+            Report notification = reportRepository.findById(id).orElseThrow(()-> new RuntimeException("report nije pronadena" + id));
+            reportRepository.delete(notification);
+            return Boolean.TRUE;
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+
+    }
+
+    @Override
+    public List<ReportDTO> getAllReports() {
+        return mapDtos(reportRepository.findAll().stream().filter(r -> r.getActive()).toList());
+    }
+
+    @Override
+    public Boolean deactivateReport(Long id) {
+        try {
+            Report notification = reportRepository.findById(id).orElseThrow(() -> new RuntimeException("Obavijest nije pronadena"));
+            notification.setActive(false);
+            reportRepository.save(notification);
+            return Boolean.TRUE;
+        } catch (Exception e){
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return Boolean.FALSE;
+        }
+    }
+
+
+    private List<ReportDTO> mapDtos(List<Report> reports){
+        List<ReportDTO> dtos = reports.stream().map(this::mapDTO
+        ).toList();
+        return dtos;
+    }
+
+    private ReportDTO mapDTO(Report report) {
+        return new ReportDTO(
+                report.getId(),
+                report.getType(),
+                report.getPlace(),
+                report.getDescription(),
+                report.getPosted(),
+                report.getActive(),
+                report.getUser().getId(),
+                report.getAddress(),
+                report.getX(),
+                report.getY());
+    }
+}
