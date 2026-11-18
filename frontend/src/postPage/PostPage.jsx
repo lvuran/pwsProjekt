@@ -6,6 +6,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import Header from '../header/Header'
 import './PostPage.css'
 
+
 function PostPage() {
   const { id } = useParams()
   const [post, setPost] = useState(null)
@@ -30,6 +31,8 @@ function PostPage() {
   return (
     <>
       <Header />
+
+
       <div className="container mt-4 mb-4">
         <Link to="/">Back</Link>
         <h2 className="mt-3">{post.title}</h2>

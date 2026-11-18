@@ -3,18 +3,42 @@ import LoginPage from '../loginPage/LoginPage'
 import RichTextEditor from '../components/RichTextEditor'
 import { useEffect, useMemo, useState } from "react"
 import Table from "../components/Table"
+import Pagination from "../components/Pagination"
+import { stripHtml } from "../utils/html"
+import './HomePage.css'
 
-const PAGE_SIZE = 10 
+const PAGE_SIZE = 10
+const SEARCH_KEYS = ['title', 'content', 'category']
 
 function HomePage(){
     const [query, setQuery] = useState('')
-    const keys = ['title', 'content', 'category']
+    
 
     const [category, setCategory] = useState('all')
 
     const [posts, setPosts] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+
+    
+
+
+    const filteredPosts = useMemo(() => {
+        const q = query.trim().toLowerCase()
+
+        return posts.filter(post => {
+            const matchesCategory = category === 'all' || post.category === category
+            const matchesQuery =
+                q === '' ||
+                SEARCH_KEYS.some(key => {
+                const value = key === 'content' ? stripHtml(post.content) : post[key]
+                return (value ?? '').toString().toLowerCase().includes(q)})
+
+                
+            return matchesCategory && matchesQuery
+        })
+    }, [posts, query, category])
+
 
     const [page, setPage] = useState(1)
     const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE))
@@ -27,10 +51,18 @@ function HomePage(){
 
 
     useEffect(() => {
-        fetchPosts()
-            .then(setPosts)
-            .catch(err => setError(err.message))
-            .finally(() => setLoading(false))
+        const loadPosts = async () => {
+            try {
+                const res = await axios.get("http://localhost:8081/posts", { withCredentials: true })
+                setPosts(res.data)
+            } catch (e) {
+                console.error("Error: ", e)
+                setError("Could not load posts")
+            } finally {
+                setLoading(false)
+            }
+        }
+        loadPosts()
     }, [])
 
     const categories = useMemo(
@@ -44,17 +76,7 @@ function HomePage(){
         (post)=>keys.some(key=>post[key].toLowerCase().includes(query))
     }*/}
 
-    const filteredPosts = useMemo(() => {
-        const q = query.trim().toLowerCase()
-
-        return posts.filter(post => {
-            const matchesCategory = category === 'all' || post.category === category
-            const matchesQuery =
-                q === '' ||
-                SEARCH_KEYS.some(key => (post[key] ?? '').toString().toLowerCase().includes(q))
-            return matchesCategory && matchesQuery
-        })
-    }, [posts, query, category])
+    
 
 
 
@@ -62,24 +84,38 @@ function HomePage(){
 
     return(
         <>
-            <Header></Header>
-            <RichTextEditor></RichTextEditor>
+            <Header />
+            <div className="container" id="homePageContainer">
+                <div className="row">
+                    <div className="col-md-9 mb-3">
+                        <input type='text' placeholder='Search...' className='Search' value={query}onChange={e=>{setQuery(e.target.value); setPage(1)}}></input>
+                    </div>
 
-            <input type='text' placeholder='Search...' className='Search' value={query}onChange={e=>{setQuery(e.target.value); setPage(1)}}></input>
-            <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
-                <option value="all">All categories</option>
-                {categories.map(c => (
-                    <option key={c.id} value={c}>{c}</option>
-                ))}
-            </select>
-            {/*<ul className="list">
-                {posts.filter(post => post.title.toLowerCase().includes(query.toLowerCase())).map(post => (
-                    <li key={post.id} className="list-item">{post.title}</li>
-                ))}
-            </ul>*/}
+                    <div className="col-md-3 mb-3">
+                        <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
+                            <option value="all" className="Filter">All categories</option>
+                            {categories.map(c => (
+                                <option key={c.id} value={c}>{c}</option>
+                            ))}
+                        </select>
+                    </div>
 
-            <Table data={pagedPosts} />
-            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+                    
+                    
+                </div>
+
+
+                
+                {/*<ul className="list">
+                    {posts.filter(post => post.title.toLowerCase().includes(query.toLowerCase())).map(post => (
+                        <li key={post.id} className="list-item">{post.title}</li>
+                    ))}
+                </ul>*/}
+
+                <Table data={pagedPosts} />
+                <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+            </div>
 
         </>
     );

@@ -7,13 +7,21 @@ import {createBrowserRouter, RouterProvider} from 'react-router-dom'
 import HomePage from './homePage/HomePage.jsx';
 import LoginPage from './loginPage/LoginPage.jsx';
 import RegistrationPage from './registrationPage/RegistrationPage.jsx';
+import HumanitarianRegistrationPage from './humanitarianRegistration/HumanitarianRegistration.jsx';
 import PostPage from './postPage/PostPage.jsx';
+import ChooseRolePage from './chooseRolePage/ChooseRolePage.jsx';
+import ProfilePage from './profilePage/ProfilePage.jsx';
+import ReportPage from './reportPage/Reportpage.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
   {path:'/homePage', element:<HomePage />},
   {path:'/loginPage', element:<LoginPage />},
-  {path:'/registrationPage', element:<RegistrationPage />},
+  {path:'/userRegistrationPage', element:<RegistrationPage />},
+  {path:'/humanitarianRegistrationPage', element:<HumanitarianRegistrationPage />},
+  {path:'/chooseRolePage', element:<ChooseRolePage />},
+  {path:'/profilePage', element:<ProfilePage />},
+  {path:'/reportPage', element:<ReportPage />},
   {path:'/posts/:id', element:<PostPage />}
 ]);
 

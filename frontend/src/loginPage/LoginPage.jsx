@@ -1,8 +1,10 @@
 import './LoginPage.css';
 import Header from '../header/Header'
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import GoogleAuth from '../components/GoogleAuth';
+import RichTextEditor from '../components/RichTextEditor';
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function LoginPage(){
 
@@ -10,6 +12,9 @@ function LoginPage(){
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
+
+    const navigate = useNavigate();
+
 
     const isFormValid = () => {
         return username.trim() !== "" && password.trim() !== "";
@@ -34,6 +39,9 @@ function LoginPage(){
 
         <>
         <Header /><div className="container mt-5">
+
+
+            <RichTextEditor />
         
 
 
@@ -82,7 +90,7 @@ function LoginPage(){
       </form>
 
       <div className="row h-100 justify-content-center align-items-center">
-        <p>Nemate profil? <Link to="/registrationPage">Registracija</Link></p>
+        <p>Nemate profil? <Link to="/userRegistrationPage">Registracija</Link></p>
       </div>
 
 
