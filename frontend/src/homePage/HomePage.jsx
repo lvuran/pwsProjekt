@@ -6,6 +6,7 @@ import Table from "../components/Table"
 import Pagination from "../components/Pagination"
 import { stripHtml } from "../utils/html"
 import './HomePage.css'
+import axios from "axios"
 
 const PAGE_SIZE = 10
 const SEARCH_KEYS = ['title', 'content', 'category']
@@ -95,7 +96,7 @@ function HomePage(){
                         <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
                             <option value="all" className="Filter">All categories</option>
                             {categories.map(c => (
-                                <option key={c.id} value={c}>{c}</option>
+                                <option key={c} value={c}>{c}</option>
                             ))}
                         </select>
                     </div>
