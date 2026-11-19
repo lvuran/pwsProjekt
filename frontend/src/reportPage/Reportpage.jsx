@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -12,7 +12,6 @@ import Header from "../header/Header";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../utils/html";
 
-// Leaflet's default marker image breaks with Vite, this fixes it
 const customIcon = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -23,14 +22,13 @@ const customIcon = L.icon({
   shadowSize: [41, 41],
 });
 
-const ZAGREB = [45.815, 15.9819]
+const ZAGREB = [45.815, 15.9819];
 
-// Small component that listens for clicks on the map.
-// It must be placed INSIDE <MapContainer>.
+// Listens for clicks on the map. Must be placed INSIDE <MapContainer>.
 function ClickHandler({ onMapClick }) {
   useMapEvents({
     click(e) {
-      onMapClick(e.latlng.lat, e.latlng.lng)
+      onMapClick(e.latlng.lat, e.latlng.lng);
     },
   });
   return null;
@@ -38,100 +36,148 @@ function ClickHandler({ onMapClick }) {
 
 function ReportPage() {
   const navigate = useNavigate();
+  const { id } = useParams();          // undefined when creating a new report
+  const isEdit = id !== undefined;
 
-    const [types, setTypes] = useState([])
-    const [type, setType] = useState("")
-    const [description, setDescription] = useState("")
-    const [place, setPlace] = useState("")
-    const [address, setAddress] = useState("")
-    const [x, setX] = useState(null)   // latitude
-    const [y, setY] = useState(null)  // longitude
+  const [types, setTypes] = useState([]);
+  const [type, setType] = useState("");
+  const [description, setDescription] = useState("");
+  const [place, setPlace] = useState("");
+  const [address, setAddress] = useState("");
+  const [x, setX] = useState(null);   // latitude
+  const [y, setY] = useState(null);   // longitude
+  const [status, setStatus] = useState("ACTIVE");   // only used when editing
 
-    const [error, setError] = useState("");
-    const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [loadingReport, setLoadingReport] = useState(isEdit);
 
+  // load the list of types from the backend
+  useEffect(() => {
+    const fetchTypes = async () => {
+      try {
+        const res = await axios.get("http://localhost:8081/report/types", { withCredentials: true });
+        setTypes(res.data);
+      } catch (e) {
+        console.error("Greška: ", e);
+        setError("Nije moguće dohvatiti tipove prijava.");
+      }
+    };
+    fetchTypes();
+  }, []);
 
-    useEffect(() => {
-        const fetchTypes = async () => {
-        try {
-            const res = await axios.get("http://localhost:0000/report/types", { withCredentials: true })
-            setTypes(res.data)
-        } catch (e) {
-            console.error("Greška: ", e)
-            setError("Nije moguće dohvatiti tipove prijava.")
-        }
-        };
-        fetchTypes();
-    }, []);
+  // when editing, load the existing report into the inputs
+  useEffect(() => {
+    if (!isEdit) return;
 
-    // called when the user clicks on the map
-    const handleMapClick = async (lat, lng) => {
-        setX(lat)
-        setY(lng)
+    const fetchReport = async () => {
+      try {
+        const res = await axios.get(`http://localhost:8081/report/${id}`, { withCredentials: true });
+        const r = res.data;
+        setType(r.type ?? "");
+        setDescription(r.description ?? "");
+        setPlace(r.place ?? "");
+        setAddress(r.address ?? "");
+        setX(r.x);
+        setY(r.y);
+        setStatus(r.active);
+      } catch (e) {
+        console.error("Greška: ", e);
+        setError("Nije moguće dohvatiti prijavu.");
+      } finally {
+        setLoadingReport(false);
+      }
+    };
+    fetchReport();
+  }, [id]);
+
+  // called when the user clicks on the map
+  const handleMapClick = async (lat, lng) => {
+    setX(lat);
+    setY(lng);
 
     // ask OpenStreetMap which address is at that point, and fill the inputs
     try {
-        const res = await axios.get("https://nominatim.openstreetmap.org/reverse", {
-            params: { lat: lat, lon: lng, format: "json", "accept-language": "hr" },
-        });
-        const a = res.data.address || {}
-        const street = [a.road, a.house_number].filter(Boolean).join(" ")
-        setAddress(street)
-        setPlace(a.city || a.town || a.village || a.suburb || "")
-        } catch (e) {
-        console.error("Greška kod dohvata adrese: ", e)
-        // not a problem, the user can type the address manually
-        }
-    };
-
-    const typeValid = type !== ""
-    const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img")
-    const placeValid = place.trim() !== ""
-    const addressValid = address.trim() !== ""
-    const locationValid = x !== null && y !== null
-
-    const isFormValid = () => {
-        return typeValid && descriptionValid && placeValid && addressValid && locationValid
+      const res = await axios.get("https://nominatim.openstreetmap.org/reverse", {
+        params: { lat: lat, lon: lng, format: "json", "accept-language": "hr" },
+      });
+      const a = res.data.address || {};
+      const street = [a.road, a.house_number].filter(Boolean).join(" ");
+      setAddress(street);
+      setPlace(a.city || a.town || a.village || a.suburb || "");
+    } catch (e) {
+      console.error("Greška kod dohvata adrese: ", e);
+      // not a problem, the user can type the address manually
     }
+  };
 
+  // true/false checks, one per rule
+  const typeValid = type !== "";
+  const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img");
+  const placeValid = place.trim() !== "";
+  const addressValid = address.trim() !== "";
+  const locationValid = x !== null && y !== null;
 
-  const saveReport = async (status) => {
-    setSubmitted(true)
-    setError("")
+  const isFormValid = () => {
+    return typeValid && descriptionValid && placeValid && addressValid && locationValid;
+  };
+
+  // statusToSave is "ACTIVE", "DRAFT" or "INACTIVE"
+  const saveReport = async (statusToSave) => {
+    setSubmitted(true);
+    setError("");
 
     if (!isFormValid()) {
       return;
     }
 
+
+    // id, posted and userId are NOT sent: the backend handles them.
     const reportDTO = {
       type: type,
       place: place.trim(),
-      description: description.trim(),
-      active: status,
+      description: description,
+      active: statusToSave,
       address: address.trim(),
       x: x,
       y: y,
     };
 
     try {
-      console.log(reportDTO)
-      const response = await axios.post("http://localhost:0000/report", reportDTO, { withCredentials: true });
-      console.log(response)
-      navigate("/")
+      console.log(reportDTO);
+      if (isEdit) {
+        await axios.put(`http://localhost:8081/report/${id}`, reportDTO, { withCredentials: true });
+        navigate("/profile");      // change to your profile route
+      } else {
+        await axios.post("http://localhost:8081/report", reportDTO, { withCredentials: true });
+        navigate("/");
+      }
     } catch (e) {
-      console.error("Greška u spremanju prijave: ", e)
-      setError("Prijava nije spremljena. Pokušajte ponovno.")
+      console.error("Greška u spremanju prijave: ", e);
+      setError("Prijava nije spremljena. Pokušajte ponovno.");
     }
   };
+
+  // all hooks are above this line, so an early return is safe here
+  if (loadingReport) {
+    return (
+      <>
+        <Header></Header>
+        <div className="container mt-4">Učitavanje...</div>
+      </>
+    );
+  }
 
   return (
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <h2 className="mb-4">Nova prijava</h2>
+        <h2 className="mb-4">{isEdit ? "Uredi prijavu" : "Nova prijava"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
 
+        <div className="card shadow-sm">
+          <div className="card-body">
 
             <div className="mb-3">
               <label htmlFor="type" className="form-label">Tip prijave</label>
@@ -141,7 +187,7 @@ function ReportPage() {
                 value={type}
                 onChange={(e) => setType(e.target.value)}
               >
-                <option value=""></option>
+                <option value="">Odaberi tip...</option>
                 {types.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -151,14 +197,20 @@ function ReportPage() {
 
             <div className="mb-3">
               <label className="form-label">Opis</label>
-              <RichTextEditor value={description} onChange={setDescription} />
-                {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
+              <RichTextEditor value={description} onChange={setDescription} height={300} />
+              {submitted && !descriptionValid && (
+                <div className="text-danger mt-1">Opis je obavezan.</div>
+              )}
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Lokacija</label>
+              <label className="form-label">Lokacija (kliknite na kartu)</label>
               <div style={{ height: "350px" }}>
-                <MapContainer center={ZAGREB} zoom={13} style={{ height: "100%", width: "100%" }}>
+                <MapContainer
+                  center={locationValid ? [x, y] : ZAGREB}
+                  zoom={locationValid ? 16 : 13}
+                  style={{ height: "100%", width: "100%" }}
+                >
                   <TileLayer
                     attribution='&copy; OpenStreetMap contributors'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -193,15 +245,42 @@ function ReportPage() {
               {submitted && !addressValid && <div className="invalid-feedback">Adresa je obavezna.</div>}
             </div>
 
-            <div className="col-md-12 justify-content-center align-items-center mb-3">
-                <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveReport("DRAFT")}>Spremi kao skicu</button>
-                <button className="btn btn-primary mb-2 me-3 mt-2" onClick={() => saveReport("ACTIVE")}>Objavi</button>
-
-            </div>
-            
+            {isEdit ? (
+              <>
+                <div className="mb-3">
+                  <label htmlFor="status" className="form-label">Status</label>
+                  <select
+                    id="status"
+                    className="form-select"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    <option value="ACTIVE">Aktivna</option>
+                    <option value="INACTIVE">Neaktivna</option>
+                    <option value="DRAFT">Skica</option>
+                  </select>
+                </div>
+                <button className="btn btn-primary me-2" onClick={() => saveReport(status)}>
+                  Spremi izmjene
+                </button>
+                <button className="btn btn-secondary" onClick={() => navigate("/profile")}>
+                  Odustani
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="btn btn-primary me-2" onClick={() => saveReport("ACTIVE")}>
+                  Objavi
+                </button>
+                <button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
+                  Spremi kao skicu
+                </button>
+              </>
+            )}
 
           </div>
-
+        </div>
+      </div>
     </>
   );
 }

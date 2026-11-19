@@ -2,8 +2,53 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
+import { useNavigate } from "react-router-dom";
+import UserReportsTable from "../userReportsTable/UserReportsTable";
 
 function ProfilePage() {
+
+
+    const navigate = useNavigate();
+    const [reports, setReports] = useState([]);
+    const [reportsError, setReportsError] = useState("");
+
+    useEffect(() => {
+        const fetchReports = async () => {
+            try {
+                const res = await axios.get("http://localhost:0000/report/my", { withCredentials: true });
+                setReports(res.data);
+            } catch (e) {
+                console.error("Error: ", e);
+                setReportsError("Could not load reports");
+            }
+        };
+        fetchReports();
+    }, []);
+
+    const editReport = (id) => {
+        navigate(`/report/${id}/edit`);
+    };
+
+    const deleteReport = async (id) => {
+        if (!window.confirm("Jeste li sigurni da želite obrisati prijavu?")) return;
+
+        try {
+            await axios.delete(`http://localhost:0000/report/${id}`, { withCredentials: true });
+            setReports(reports.filter((r) => r.id !== id));   // remove it from the list on screen
+        } catch (e) {
+            console.error("Error deleting report: ", e);
+            setReportsError("Could not delete report");
+        }
+    };
+
+
+
+
+//---------------------------------------------------------------------------------
+
+
+
+
     const [profile, setProfile] = useState(null);
     const [original, setOriginal] = useState(null);
     const [error, setError] = useState(null);
@@ -94,6 +139,10 @@ function ProfilePage() {
     }
 
     const isChanged = JSON.stringify(profile) !== JSON.stringify(original);
+
+
+
+
 
     return (
         <>
@@ -203,7 +252,26 @@ function ProfilePage() {
 
             </div>
             </div>
+
+
+            <div className="card shadow-sm mt-4">
+                <div className="card-body">
+                    <h4 className="mb-3">Moje prijave</h4>
+                    {reportsError && <p className="text-danger">{reportsError}</p>}
+                    <UserReportsTable data={reports} onEdit={editReport} onDelete={deleteReport} />
+                </div>
+            </div>
+
+
+
         </div>
+
+
+
+
+
+
+
         </>
     );
 }

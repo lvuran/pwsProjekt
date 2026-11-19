@@ -41,7 +41,7 @@ function LoginPage(){
         <Header /><div className="container mt-5">
 
 
-            <RichTextEditor />
+
         
 
 

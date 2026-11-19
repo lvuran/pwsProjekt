@@ -14,6 +14,7 @@ import ProfilePage from './profilePage/ProfilePage.jsx';
 import ReportPage from './reportPage/Reportpage.jsx';
 import UserCreation from './userCreation/UserCreation.jsx';
 import LogsPage from './logsPage/LogsPage.jsx';
+import NotificationPage from './notificationPage/NotificationPage.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
@@ -24,9 +25,11 @@ const router= createBrowserRouter([
   {path:'/chooseRolePage', element:<ChooseRolePage />},
   {path:'/profilePage', element:<ProfilePage />},
   {path:'/reportPage', element:<ReportPage />},
+  {path:'/reportPage/:id/edit', element:<ReportPage />},
   {path:'/posts/:id', element:<PostPage />},
   {path:'/userCreation', element:<UserCreation />},
-  {path:'/logsPage', element:<LogsPage />}
+  {path:'/logsPage', element:<LogsPage />},
+  {path:'/notificationPage', element:<NotificationPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(
