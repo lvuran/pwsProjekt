@@ -28,7 +28,7 @@ public class HumanitarianController {
     }
 
     @PatchMapping("/accept/{id}")
-    @Secured({"ROLE_ADMIN", "ROLE_TEACHER"})
+    @Secured({"ROLE_ADMIN", "ROLE_HUMANITARIAN"})
     public ResponseEntity<Boolean>acceptRequest(@PathVariable("id") Long id){
         return ResponseEntity.ok(humanitarianService.acceptRequest(id));
     }

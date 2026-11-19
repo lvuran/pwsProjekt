@@ -17,5 +17,6 @@ public interface RequestService {
     List<RequestDTO> getAllRequestsByUser(Long userId);
     Boolean deactivateRequest(Long id);
     List<RequestDTO> getAllRequestsByHelpType(HelpType type);
+    List<RequestDTO> getAll();
     List<RequestDTO> mapDtos(List<Request> request);
 }

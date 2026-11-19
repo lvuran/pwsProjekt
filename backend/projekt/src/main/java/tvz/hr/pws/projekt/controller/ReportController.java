@@ -1,11 +1,51 @@
 package tvz.hr.pws.projekt.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.parameters.P;
+import org.springframework.web.bind.annotation.*;
+import tvz.hr.pws.projekt.dto.ReportDTO;
+import tvz.hr.pws.projekt.service.NotificationService;
+import tvz.hr.pws.projekt.service.ReportService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/report")
 public class ReportController {
+    private final ReportService reportService;
 
 
+    public ReportController(ReportService reportService) {
+        this.reportService = reportService;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<Boolean> createReport (@RequestBody ReportDTO reportDTO) {
+        return ResponseEntity.ok(reportService.createReport(reportDTO));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ReportDTO> getReport (@PathVariable("id") Long id) {
+        return ResponseEntity.ok(reportService.fetchReportById(id));
+    }
+
+    @PatchMapping("/update")
+    public ResponseEntity<Boolean> updateReport (@RequestBody ReportDTO reportDTO) {
+        return ResponseEntity.ok(reportService.updateReport(reportDTO));
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Boolean> deleteReport (@PathVariable("id") Long id) {
+        return ResponseEntity.ok(reportService.deleteReport(id));
+    }
+
+    @PatchMapping("/deactivate/{id}")
+    public ResponseEntity<Boolean> deactivateReport (@PathVariable("id") Long id) {
+        return ResponseEntity.ok(reportService.deactivateReport(id));
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<ReportDTO>> getAll() {
+        return ResponseEntity.ok(reportService.getAllReports());
+    }
 }

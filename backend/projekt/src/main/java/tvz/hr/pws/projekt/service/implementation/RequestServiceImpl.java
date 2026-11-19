@@ -167,6 +167,20 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    public List<RequestDTO> getAll() {
+        try {
+            List<Request> requests = requestRepository.findAll();
+            return mapDtos(requests);
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "RequestService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+    }
+
+    @Override
     public List<RequestDTO> mapDtos(List<Request> requests){
         List<RequestDTO> dtos = requests.stream().map(this::mapDTO).toList();
         return dtos;
