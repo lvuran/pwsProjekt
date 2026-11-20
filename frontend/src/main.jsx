@@ -16,6 +16,11 @@ import UserCreation from './userCreation/UserCreation.jsx';
 import LogsPage from './logsPage/LogsPage.jsx';
 import NotificationPage from './notificationPage/NotificationPage.jsx';
 import UserNotificationPage from './userNotificationsTable/UserNotificationsTable.jsx';
+import OrganizationsPage from './organizationsPage/OrganizationsPage.jsx';
+import RequestPage from './requestPage/RequestPage.jsx';
+import RequestDetailsPage from './requestDetailsPage/RequestDetailsPage.jsx';
+import IncomingRequestsPage from './incomingRequestsPage/IncomingRequestsPage.jsx';
+import AcceptedRequestsPage from './acceptedRequestsPage/AcceptedRequestsPage.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
@@ -32,7 +37,12 @@ const router= createBrowserRouter([
   {path:'/logsPage', element:<LogsPage />},
   {path:'/notificationPage', element:<NotificationPage />},
   {path:'/myNotificationPage', element:<UserNotificationPage />},
-  {path:'/notificationPage/:id/edit', element:<NotificationPage />}
+  {path:'/notificationPage/:id/edit', element:<NotificationPage />},
+  {path:'/organizationsPage', element:<OrganizationsPage />},
+  {path:'/request/new/:humanitarianId', element:<RequestPage />},
+  {path:'/request/:id', element:<RequestDetailsPage />},
+  {path:'/requests/incoming', element:<IncomingRequestsPage />},
+  {path:'/requests/accepted', element:<AcceptedRequestsPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(
