@@ -15,7 +15,7 @@ function ProfilePage() {
     useEffect(() => {
         const fetchReports = async () => {
             try {
-                const res = await axios.get("http://localhost:0000/report/my", { withCredentials: true });
+                const res = await axios.get("http://localhost:0000/report/my", { withCredentials: true });  //dohvat reportova od korisnika
                 setReports(res.data);
             } catch (e) {
                 console.error("Error: ", e);
@@ -33,7 +33,7 @@ function ProfilePage() {
         if (!window.confirm("Jeste li sigurni da želite obrisati prijavu?")) return;
 
         try {
-            await axios.delete(`http://localhost:0000/report/${id}`, { withCredentials: true });
+            await axios.delete(`http://localhost:0000/report/${id}`, { withCredentials: true });  //brisanje reporta po id
             setReports(reports.filter((r) => r.id !== id));   // remove it from the list on screen
         } catch (e) {
             console.error("Error deleting report: ", e);
@@ -58,7 +58,7 @@ function ProfilePage() {
     useEffect(() => {
         const fetchProfile = async () => {
         try {
-            const res = await axios.get("http://localhost:0000/profile", { withCredentials: true });
+            const res = await axios.get("http://localhost:0000/profile", { withCredentials: true });  //dohvat profila korisnika
             setProfile(res.data);
             setOriginal(res.data);
             console.log(res.data);
@@ -83,7 +83,7 @@ function ProfilePage() {
         if (!username || username === original.username) return;
 
         try {
-        const res = await axios.get("http://localhost:0000/profile/username-available", {
+        const res = await axios.get("http://localhost:0000/profile/username-available", {  //provjera dostupnosti username-a
             params: { username: username },
             withCredentials: true,
         });
@@ -107,7 +107,7 @@ function ProfilePage() {
 
         try {
             console.log(profileDTO);
-            const response = await axios.put("http://localhost:0000/profile", profileDTO, { withCredentials: true });
+            const response = await axios.put("http://localhost:0000/profile", profileDTO, { withCredentials: true });  //update profila
             console.log(response);
             setProfile(response.data);
             setOriginal(response.data);

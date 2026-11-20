@@ -15,7 +15,7 @@ function IncomingRequestsPage() {
   useEffect(() => {
     const fetchRequests = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/request/incoming", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/request/incoming", { withCredentials: true });  //dovhat requestova koji nisu prihvaćeni
         setRequests(res.data);
       } catch (e) {
         console.error("Greška: ", e);

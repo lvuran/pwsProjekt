@@ -54,7 +54,7 @@ function HomePage(){
     useEffect(() => {
         const loadPosts = async () => {
             try {
-                const res = await axios.get("http://localhost:8081/posts", { withCredentials: true })
+                const res = await axios.get("http://localhost:8081/reports", { withCredentials: true })  //dohvat svih prijava
                 setPosts(res.data)
             } catch (e) {
                 console.error("Error: ", e)

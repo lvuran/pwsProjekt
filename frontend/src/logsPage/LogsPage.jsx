@@ -25,7 +25,7 @@ function LogsPage() {
     const fetchLogs = async () => {
       setLoading(true);
       try {
-        const res = await axios.get("http://localhost:0000/admin/logs", {
+        const res = await axios.get("http://localhost:0000/admin/logs", { //dohvat logova
           params: {
             page: page - 1,
             size: PAGE_SIZE,

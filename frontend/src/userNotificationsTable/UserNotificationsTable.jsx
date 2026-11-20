@@ -15,7 +15,7 @@ function UserNotificationsPage() {
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/notification/my", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/notification/my", { withCredentials: true });  //dohvat obavijesti koje je kreirao korisnik
         setNotifications(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -35,7 +35,7 @@ function UserNotificationsPage() {
     if (!window.confirm("Jeste li sigurni da želite obrisati obavijest?")) return;
 
     try {
-      await axios.delete(`http://localhost:8081/notification/${id}`, { withCredentials: true });
+      await axios.delete(`http://localhost:8081/notification/${id}`, { withCredentials: true });  //brisanje obavijesti po id
       setNotifications(notifications.filter((n) => n.id !== id));   // remove it from the screen
     } catch (e) {
       console.error("Greška kod brisanja: ", e);

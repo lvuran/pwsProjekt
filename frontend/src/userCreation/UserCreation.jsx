@@ -71,7 +71,7 @@ function UserCreation() {
         };
 
         try {
-            const response = await axios.post("http://localhost:0000/admin/user", registrationDTO, { withCredentials: true });
+            const response = await axios.post("http://localhost:0000/admin/user", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
             console.log(response);
             navigate("/");   // change to your admin page
         } catch (err) {

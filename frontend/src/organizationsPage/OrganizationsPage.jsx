@@ -15,7 +15,7 @@ function OrganizationsPage() {
   useEffect(() => {
     const fetchOrganizations = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/humanitarian", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/humanitarian", { withCredentials: true }); //dohvat organizacija
         setOrganizations(res.data);
       } catch (e) {
         console.error("Greška: ", e);

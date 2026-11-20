@@ -56,7 +56,7 @@ function ReportPage() {
   useEffect(() => {
     const fetchTypes = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/report/types", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/report/types", { withCredentials: true }); //dohvat tipova
         setTypes(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -72,7 +72,7 @@ function ReportPage() {
 
     const fetchReport = async () => {
       try {
-        const res = await axios.get(`http://localhost:8081/report/${id}`, { withCredentials: true });
+        const res = await axios.get(`http://localhost:8081/report/${id}`, { withCredentials: true });  //dohvat reporta po id
         const r = res.data;
         setType(r.type ?? "");
         setDescription(r.description ?? "");
@@ -146,10 +146,10 @@ function ReportPage() {
     try {
       console.log(reportDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/report/${id}`, reportDTO, { withCredentials: true });
+        await axios.put(`http://localhost:8081/report/${id}`, reportDTO, { withCredentials: true }); //update reporta
         navigate("/profile");      // change to your profile route
       } else {
-        await axios.post("http://localhost:8081/report", reportDTO, { withCredentials: true });
+        await axios.post("http://localhost:8081/report", reportDTO, { withCredentials: true });  //novi report
         navigate("/");
       }
     } catch (e) {

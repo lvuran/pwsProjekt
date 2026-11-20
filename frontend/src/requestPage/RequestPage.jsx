@@ -54,7 +54,7 @@ function RequestPage() {
   useEffect(() => {
     const fetchOrganization = async () => {
       try {
-        const res = await axios.get(`http://localhost:8081/humanitarian/${humanitarianId}`, { withCredentials: true });
+        const res = await axios.get(`http://localhost:8081/humanitarian/${humanitarianId}`, { withCredentials: true });  //dohvat organizacije po id
         setOrganization(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -114,7 +114,7 @@ function RequestPage() {
 
     try {
       console.log(requestDTO);
-      const response = await axios.post("http://localhost:8081/request", requestDTO, { withCredentials: true });
+      const response = await axios.post("http://localhost:8081/request", requestDTO, { withCredentials: true });  //novi zahtjev
       console.log(response);
       navigate("/organizations");
     } catch (e) {

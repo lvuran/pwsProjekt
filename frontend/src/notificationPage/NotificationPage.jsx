@@ -27,7 +27,7 @@ function NotificationPage() {
   useEffect(() => {
     const fetchTypes = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/notification/types", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/notification/types", { withCredentials: true }); //dohvat tipova obavijesti
         setTypes(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -43,7 +43,7 @@ function NotificationPage() {
 
     const fetchNotification = async () => {
       try {
-        const res = await axios.get(`http://localhost:8081/notification/${id}`, { withCredentials: true });
+        const res = await axios.get(`http://localhost:8081/notification/${id}`, { withCredentials: true });  //dohvat obavijesti po id
         const n = res.data;
         setTitle(n.title ?? "");
         setDescription(n.description ?? "");
@@ -110,9 +110,9 @@ function NotificationPage() {
     try {
       console.log(notificationDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/notification/${id}`, notificationDTO, { withCredentials: true });
+        await axios.put(`http://localhost:8081/notification/${id}`, notificationDTO, { withCredentials: true }); //update obavijesti
       } else {
-        await axios.post("http://localhost:8081/notification", notificationDTO, { withCredentials: true });
+        await axios.post("http://localhost:8081/notification", notificationDTO, { withCredentials: true }); //nova obavijest
       }
       navigate("/notifications/my");
     } catch (e) {

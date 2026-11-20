@@ -15,7 +15,7 @@ function AcceptedRequestsPage() {
   useEffect(() => {
     const fetchRequests = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/request/accepted", { withCredentials: true });
+        const res = await axios.get("http://localhost:8081/request/accepted", { withCredentials: true });  // dohvat prihvaćenih requestova
         setRequests(res.data);
       } catch (e) {
         console.error("Greška: ", e);

@@ -38,7 +38,7 @@ function RequestDetailsPage() {
   useEffect(() => {
     const fetchRequest = async () => {
       try {
-        const res = await axios.get(`http://localhost:8081/request/${id}`, { withCredentials: true });
+        const res = await axios.get(`http://localhost:8081/request/${id}`, { withCredentials: true });  //dohvaćanje zahtjeva po id
         setRequest(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -52,7 +52,7 @@ function RequestDetailsPage() {
     setAccepting(true);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/request/${id}/accept`, {}, { withCredentials: true });
+      await axios.post(`http://localhost:8081/request/${id}/accept`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
       navigate("/requests/accepted");
     } catch (e) {
       console.error("Greška kod prihvaćanja: ", e);
