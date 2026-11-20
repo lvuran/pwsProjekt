@@ -33,6 +33,10 @@ public class HumanitarianController {
         return ResponseEntity.ok(humanitarianService.acceptRequest(id));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<HumanitarianDTO> getHumanitarianById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(humanitarianService.fetchHumanitarianById(id));
+    }
 
    /*
     HumanitarianDTO fetchHumanitarianById(Long id);*/

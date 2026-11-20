@@ -9,6 +9,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
+import tvz.hr.pws.projekt.dto.RegistrationDTO;
 import tvz.hr.pws.projekt.service.UserService;
 
 import java.security.Principal;
@@ -26,20 +27,27 @@ public class AppUserController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<Boolean> register(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password) {
-        return ResponseEntity.ok(userService.register(user, password));
+    public ResponseEntity<Boolean> register(@RequestBody RegistrationDTO dto) {
+        return ResponseEntity.ok(userService.register(dto.getUser(), dto.getPassword()));
     }
 
     @Secured({"ROLE_ADMIN"})
     @PostMapping("/register/editor")
-    public ResponseEntity<Boolean> registerEditor(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password) {
-        return ResponseEntity.ok(userService.editorRegister(user, password));
+    public ResponseEntity<Boolean> registerEditor(@RequestBody RegistrationDTO dto) {
+        return ResponseEntity.ok(userService.editorRegister(dto.getUser(), dto.getPassword()));
     }
 
     @PostMapping("/register/humanitarian")
-    public ResponseEntity<Boolean> registerHumanitarian(@RequestBody AppUserDTO user, @RequestBody PasswordDTO password) {
-        return ResponseEntity.ok(userService.humanitarianRegister(user, password));
+    public ResponseEntity<Boolean> registerHumanitarian(@RequestBody RegistrationDTO dto) {
+        return ResponseEntity.ok(userService.humanitarianRegister(dto.getUser(), dto.getPassword()));
     }
+
+    //DODATI ROLE ADMIN LOGIN
+    @PostMapping("/register/admin")
+    public ResponseEntity<Boolean> registerAdmin(@RequestBody RegistrationDTO dto) {
+        return ResponseEntity.ok(Boolean.TRUE);//userService.humanitarianRegister(dto.getUser(), dto.getPassword()));
+    }
+
 
     @PostMapping("/logout")
     public void logout(HttpServletRequest request, HttpServletResponse response) {
@@ -76,5 +84,9 @@ public class AppUserController {
         return ResponseEntity.ok(userService.findAll());
     }
 
+    @GetMapping("/username-available")
+    public ResponseEntity<Boolean> usernameCheck( @RequestBody String username) {
+        return ResponseEntity.ok( Boolean.TRUE);
+    }
 
 }

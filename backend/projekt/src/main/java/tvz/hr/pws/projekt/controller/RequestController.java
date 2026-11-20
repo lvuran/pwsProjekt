@@ -60,5 +60,7 @@ public class RequestController {
     public ResponseEntity<List<RequestDTO>> getAllRequests () {
         return ResponseEntity.ok(requestService.getAll());
     }
+
+    @GetMapping("/")
 }
 

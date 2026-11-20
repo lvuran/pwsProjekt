@@ -114,7 +114,7 @@ function RequestPage() {
 
     try {
       console.log(requestDTO);
-      const response = await axios.post("http://localhost:8081/request", requestDTO, { withCredentials: true });  //novi zahtjev
+      const response = await axios.post("http://localhost:8081/request/create", requestDTO, { withCredentials: true });  //novi zahtjev
       console.log(response);
       navigate("/organizations");
     } catch (e) {

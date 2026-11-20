@@ -134,10 +134,10 @@ function ReportPage() {
 
     // id, posted and userId are NOT sent: the backend handles them.
     const reportDTO = {
+      id: id,
       type: type,
       place: place.trim(),
       description: description,
-      active: statusToSave,
       address: address.trim(),
       x: x,
       y: y,
@@ -146,10 +146,10 @@ function ReportPage() {
     try {
       console.log(reportDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/report/${id}`, reportDTO, { withCredentials: true }); //update reporta
+        await axios.put(`http://localhost:8081/report/update`, reportDTO, { withCredentials: true }); //update reporta
         navigate("/profile");      // change to your profile route
       } else {
-        await axios.post("http://localhost:8081/report", reportDTO, { withCredentials: true });  //novi report
+        await axios.post("http://localhost:8081/report/create", reportDTO, { withCredentials: true });  //novi report
         navigate("/");
       }
     } catch (e) {

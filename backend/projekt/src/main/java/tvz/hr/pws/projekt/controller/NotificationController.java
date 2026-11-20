@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
+import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
@@ -49,6 +50,16 @@ public class NotificationController {
     @GetMapping("/all")
     public ResponseEntity<List<NotificationDTO>> getAll(){
         return ResponseEntity.ok(notificationService.getAllNotifications());
+    }
+
+    @PatchMapping("/update")
+    public ResponseEntity<Boolean> updateNotification (@RequestBody NotificationDTO notificationDTO) {
+        return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
+    }
+
+    @GetMapping("/user")
+    public ResponseEntity<List<NotificationDTO>> getNotificationByUser () {
+        return ResponseEntity.ok(notificationService.getAllNotificationsByUser());
     }
 
 }

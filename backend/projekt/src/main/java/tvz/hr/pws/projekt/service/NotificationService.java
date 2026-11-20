@@ -13,4 +13,5 @@ public interface NotificationService {
     Boolean deleteNotification(Long id);
     List<NotificationDTO> getAllNotifications();
     Boolean deactivateNotification(Long id);
+    List<NotificationDTO> getAllNotificationsByUser();
 }

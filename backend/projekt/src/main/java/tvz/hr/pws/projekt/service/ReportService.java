@@ -13,4 +13,5 @@ public interface ReportService {
     Boolean deleteReport(Long id);
     List<ReportDTO> getAllReports();
     Boolean deactivateReport(Long id);
+    List<ReportDTO> getAllReportsByUser();
 }

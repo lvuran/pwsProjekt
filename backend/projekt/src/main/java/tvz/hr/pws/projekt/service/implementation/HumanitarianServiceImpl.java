@@ -85,7 +85,6 @@ public class HumanitarianServiceImpl implements HumanitarianService {
                 humanitarian.getId(),
                 humanitarian.getUser().getId(),
                 humanitarian.getHelpTypes(),
-                humanitarian.getStocks(),
                 requestService.mapDtos(humanitarian.getAcceptedRequests()));
     }
 

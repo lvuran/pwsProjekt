@@ -5,10 +5,12 @@ import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
+import tvz.hr.pws.projekt.model.Report;
 import tvz.hr.pws.projekt.repository.NotificationRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.NotificationService;
+import tvz.hr.pws.projekt.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,11 +21,13 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final LogsService logsService;
+    private final UserService userService;
 
-    public NotificationServiceImpl(NotificationRepository notificationRepository, UserRepository userRepository, LogsService logsService) {
+    public NotificationServiceImpl(NotificationRepository notificationRepository, UserRepository userRepository, LogsService logsService, UserService userService) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
         this.logsService = logsService;
+        this.userService = userService;
     }
 
 
@@ -118,6 +122,21 @@ public class NotificationServiceImpl implements NotificationService {
                     e.getMessage(),
                     ExceptionUtils.getStackTrace(e));
             return Boolean.FALSE;
+        }
+    }
+
+    @Override
+    public List<NotificationDTO> getAllNotificationsByUser() {
+        try {
+            AppUser user = userService.loadCurrentUser();
+            List<Notification> notifications = notificationRepository.findByUserId(user.getId());
+            return mapDtos(notifications);
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "NotificationService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
         }
     }
 

@@ -71,8 +71,21 @@ function UserCreation() {
         };
 
         try {
-            const response = await axios.post("http://localhost:0000/admin/user", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
-            console.log(response);
+            
+            if (role =="ROLE_HUMANITARIAN") {
+                const response = await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
+                console.log(response);
+            } else if (role == "ROLE_EDITOR") {
+                const response = await axios.post("http://localhost:8081/user/register/editor", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
+                console.log(response);
+            } else if (role == "ROLE_ADMIN") {
+                const response = await axios.post("http://localhost:8081/user/register/admin", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
+                console.log(response);
+            } else {
+                const response = await axios.post("http://localhost:8081/user/register", registrationDTO, { withCredentials: true });  //novi user kreiran od admina
+                console.log(response);
+            }
+            
             navigate("/");   // change to your admin page
         } catch (err) {
             console.error("Greška kod stvaranja korisnika: ", err);
@@ -110,6 +123,7 @@ function UserCreation() {
                                 <option value="ROLE_HUMANITARIAN">Humanitarna organizacija</option>
                                 <option value="ROLE_EDITOR">Urednik</option>
                                 <option value="ROLE_ADMIN">Administrator</option>
+                                <option value="ROLE_USER">Korisnik</option>
                             </select>
                             {submitted && !roleValid && <div className="invalid-feedback">Odaberite vrstu korisnika.</div>}
                         </div>

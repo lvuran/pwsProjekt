@@ -71,7 +71,7 @@ function RegistrationPage() {
         };
 
         try {
-            const response = await axios.post("http://localhost:0000/register", registrationDTO);  //registracija
+            const response = await axios.post("http://localhost:8081/user/register", registrationDTO);  //registracija
             console.log(response);
             navigate("/loginPage");
         } catch (err) {

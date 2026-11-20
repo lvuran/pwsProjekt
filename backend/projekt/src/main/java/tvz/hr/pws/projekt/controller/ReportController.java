@@ -4,6 +4,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.ReportDTO;
+import tvz.hr.pws.projekt.dto.RequestDTO;
+import tvz.hr.pws.projekt.model.Report;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.ReportService;
 
@@ -47,5 +49,10 @@ public class ReportController {
     @GetMapping("/all")
     public ResponseEntity<List<ReportDTO>> getAll() {
         return ResponseEntity.ok(reportService.getAllReports());
+    }
+
+    @GetMapping("/user")
+    public ResponseEntity<List<ReportDTO>> getRequestByUser () {
+        return ResponseEntity.ok(reportService.getAllReportsByUser());
     }
 }

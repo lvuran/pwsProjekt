@@ -71,7 +71,7 @@ function HumanitarianRegistrationPage() {
         };
 
         try {
-            const response = await axios.post("http://localhost:0000/register", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
+            const response = await axios.post("http://localhost:8081/register/humanitarian", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
             console.log(response);
             navigate("/loginPage");
         } catch (err) {

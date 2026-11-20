@@ -15,7 +15,7 @@ function PostPage() {
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const res = await axios.get(`http://localhost:0000/posts/${id}`, { withCredentials: true })
+        const res = await axios.get(`http://localhost:8081/report/${id}`, { withCredentials: true })
         setPost(res.data)
       } catch (e) {
         console.error('Error: ', e)

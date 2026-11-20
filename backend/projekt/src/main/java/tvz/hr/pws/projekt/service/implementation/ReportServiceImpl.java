@@ -8,10 +8,12 @@ import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
 import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.model.Request;
 import tvz.hr.pws.projekt.repository.ReportRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.ReportService;
+import tvz.hr.pws.projekt.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,9 +24,12 @@ public class ReportServiceImpl implements ReportService {
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
     private final LogsService logsService;
+    private final UserService userService;
 
-    public ReportServiceImpl(ReportRepository reportRepository, UserRepository userRepository, LogsService logsService) {
-        this.reportRepository = reportRepository;;
+    public ReportServiceImpl(ReportRepository reportRepository, UserRepository userRepository, LogsService logsService, UserService userService) {
+        this.reportRepository = reportRepository;
+        this.userService = userService;
+        ;
         this.userRepository = userRepository;
         this.logsService = logsService;
     }
@@ -129,6 +134,21 @@ public class ReportServiceImpl implements ReportService {
                     e.getMessage(),
                     ExceptionUtils.getStackTrace(e));
             return Boolean.FALSE;
+        }
+    }
+
+    @Override
+    public List<ReportDTO> getAllReportsByUser() {
+        try {
+            AppUser user = userService.loadCurrentUser();
+            List<Report> reports = reportRepository.findByUserId(user.getId());
+            return mapDtos(reports);
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "ReportService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
         }
     }
 

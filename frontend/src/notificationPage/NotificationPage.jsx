@@ -100,19 +100,19 @@ function NotificationPage() {
 
     // id, userId and userName are NOT sent: the backend handles them
     const notificationDTO = {
+      id: id,
       type: type,
       title: title.trim(),
       description: description,
-      active: statusToSave,
       imagePath: imagePath.trim(),
     };
 
     try {
       console.log(notificationDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/notification/${id}`, notificationDTO, { withCredentials: true }); //update obavijesti
+        await axios.put(`http://localhost:8081/notification/update`, notificationDTO, { withCredentials: true }); //update obavijesti
       } else {
-        await axios.post("http://localhost:8081/notification", notificationDTO, { withCredentials: true }); //nova obavijest
+        await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
       }
       navigate("/notifications/my");
     } catch (e) {
