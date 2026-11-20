@@ -1,0 +1,152 @@
+package tvz.hr.pws.projekt.service.implementation;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.stereotype.Service;
+import tvz.hr.pws.projekt.dto.AppUserDTO;
+import tvz.hr.pws.projekt.dto.PasswordDTO;
+import tvz.hr.pws.projekt.model.AppUser;
+import tvz.hr.pws.projekt.model.enumereation.Role;
+import tvz.hr.pws.projekt.repository.UserRepository;
+import tvz.hr.pws.projekt.service.LogsService;
+import tvz.hr.pws.projekt.service.UserService;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final LogsService logsService;
+
+    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, LogsService logsService) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.logsService = logsService;
+    }
+
+    @Override
+    public Boolean register(AppUserDTO user, PasswordDTO password) {
+        AppUser user1 = new AppUser();
+        user1.setAddress(user.getAddress());
+        user1.setBirthdate(user.getBirthdate());
+        user1.setEmail(user.getEmail());
+        user1.setName(user.getName());
+        user1.setRole(Role.ROLE_USER);
+        user1.setSurname(user.getSurname());
+        user1.setPhoneNum(user.getPhoneNum());
+        user1.setUsername(user.getUsername());
+        user1.setPassword(passwordEncoder.encode(password.getPassword()));
+        userRepository.save(user1);
+        logsService.save(
+                "INFO",
+                "UserService",
+                "Novi korisnik " + user1.getUsername(),
+                null
+        );
+        return true;
+    }
+
+    @Override
+    public Boolean humanitarianRegister(AppUserDTO user, PasswordDTO password) {
+        AppUser user1 = new AppUser();
+        user1.setAddress(user.getAddress());
+        user1.setBirthdate(user.getBirthdate());
+        user1.setEmail(user.getEmail());
+        user1.setName(user.getName());
+        user1.setRole(Role.ROLE_HUMANITARIAN);
+        user1.setSurname(user.getSurname());
+        user1.setPhoneNum(user.getPhoneNum());
+        user1.setUsername(user.getUsername());
+        user1.setPassword(passwordEncoder.encode(password.getPassword()));
+        userRepository.save(user1);
+        logsService.save(
+                "INFO",
+                "UserService",
+                "Novi korisnik " + user1.getUsername(),
+                null
+        );
+        return true;
+    }
+
+    @Override
+    public Boolean editorRegister(AppUserDTO user, PasswordDTO password) {
+        AppUser user1 = new AppUser();
+        user1.setAddress(user.getAddress());
+        user1.setBirthdate(user.getBirthdate());
+        user1.setEmail(user.getEmail());
+        user1.setName(user.getName());
+        user1.setRole(Role.ROLE_EDITOR);
+        user1.setSurname(user.getSurname());
+        user1.setPhoneNum(user.getPhoneNum());
+        user1.setUsername(user.getUsername());
+        user1.setPassword(passwordEncoder.encode(password.getPassword()));
+        userRepository.save(user1);
+        logsService.save(
+                "INFO",
+                "UserService",
+                "Novi korisnik " + user1.getUsername(),
+                null
+        );
+        return true;
+    }
+
+
+    @Override
+    public AppUserDTO findByUsername(String username) {
+        try {
+            return userRepository.findByUsername(username).map(r -> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum())).orElseThrow(()-> new RuntimeException("KOrisnik nije pronaden"));
+        }catch (Exception e) {
+            logsService.save("ERROR",
+                    "PostService",
+                    e.getMessage(),
+                 "") ;//  ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+
+    }
+
+    @Override
+    public List<AppUserDTO> findAll() {
+        return userRepository.findAll().stream().map(r -> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum())).toList();
+    }
+
+    @Override
+    public Boolean update(AppUserDTO user) {
+            Optional<AppUser> user1 = userRepository.findById(user.getId());
+            if (user1.isPresent()) {
+                user1.get().setUsername(user.getUsername());
+                user1.get().setPhoneNum(user.getPhoneNum());
+                user1.get().setName(user.getName());
+                user1.get().setSurname(user.getSurname());
+                user1.get().setEmail(user.getEmail());
+                user1.get().setAddress(user.getAddress());
+                user1.get().setBirthdate(user.getBirthdate());
+                userRepository.save(user1.get());
+            }
+            return true;
+        }
+
+    @Override
+    public AppUser loadCurrentUser() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
+            String email = oauthToken.getPrincipal().getAttribute("email");
+            return userRepository.findByEmail(email);
+        }
+        return null;
+    }
+
+    @Override
+    public AppUser changeUserRole(Role newRole) {
+        AppUser user = loadCurrentUser();
+        user.setRole(newRole);
+        return userRepository.save(user);
+    }
+
+
+}

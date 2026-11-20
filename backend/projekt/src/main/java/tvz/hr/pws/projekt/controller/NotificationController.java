@@ -1,0 +1,54 @@
+package tvz.hr.pws.projekt.controller;
+
+
+import org.apache.coyote.Response;
+import org.aspectj.weaver.ast.Not;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import tvz.hr.pws.projekt.dto.AppUserDTO;
+import tvz.hr.pws.projekt.dto.NotificationDTO;
+import tvz.hr.pws.projekt.service.NotificationService;
+import tvz.hr.pws.projekt.service.UserService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/notification")
+public class NotificationController {
+    private final NotificationService notificationService;
+
+    public NotificationController(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<Boolean> register(@RequestBody NotificationDTO notificationDTO) {
+        return ResponseEntity.ok(notificationService.createNotification(notificationDTO));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<NotificationDTO> getById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(notificationService.fetchNotificationById(id));
+    }
+
+    @PatchMapping("/edit")
+    public ResponseEntity<Boolean> editNotification(@RequestBody NotificationDTO notificationDTO) {
+        return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
+    }
+
+    @PatchMapping("/deactivate/{id}")
+    public ResponseEntity<Boolean> deactivateNotification(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(notificationService.deactivateNotification(id));
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Boolean> deleteNotification(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(notificationService.deleteNotification(id));
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<NotificationDTO>> getAll(){
+        return ResponseEntity.ok(notificationService.getAllNotifications());
+    }
+
+}
