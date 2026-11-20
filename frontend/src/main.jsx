@@ -1,0 +1,52 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import 'bootstrap/dist/css/bootstrap.css';
+import {createBrowserRouter, RouterProvider} from 'react-router-dom'
+import HomePage from './homePage/HomePage.jsx';
+import LoginPage from './loginPage/LoginPage.jsx';
+import RegistrationPage from './registrationPage/RegistrationPage.jsx';
+import HumanitarianRegistrationPage from './humanitarianRegistration/HumanitarianRegistration.jsx';
+import PostPage from './postPage/PostPage.jsx';
+import ChooseRolePage from './chooseRolePage/ChooseRolePage.jsx';
+import ProfilePage from './profilePage/ProfilePage.jsx';
+import ReportPage from './reportPage/Reportpage.jsx';
+import UserCreation from './userCreation/UserCreation.jsx';
+import LogsPage from './logsPage/LogsPage.jsx';
+import NotificationPage from './notificationPage/NotificationPage.jsx';
+import UserNotificationPage from './userNotificationsTable/UserNotificationsTable.jsx';
+import OrganizationsPage from './organizationsPage/OrganizationsPage.jsx';
+import RequestPage from './requestPage/RequestPage.jsx';
+import RequestDetailsPage from './requestDetailsPage/RequestDetailsPage.jsx';
+import IncomingRequestsPage from './incomingRequestsPage/IncomingRequestsPage.jsx';
+import AcceptedRequestsPage from './acceptedRequestsPage/AcceptedRequestsPage.jsx';
+
+const router= createBrowserRouter([
+  {path:'/', element:<App />},
+  {path:'/homePage', element:<HomePage />},
+  {path:'/loginPage', element:<LoginPage />},
+  {path:'/userRegistrationPage', element:<RegistrationPage />},
+  {path:'/humanitarianRegistrationPage', element:<HumanitarianRegistrationPage />},
+  {path:'/chooseRolePage', element:<ChooseRolePage />},
+  {path:'/profilePage', element:<ProfilePage />},
+  {path:'/reportPage', element:<ReportPage />},
+  {path:'/reportPage/:id/edit', element:<ReportPage />},
+  {path:'/posts/:id', element:<PostPage />},
+  {path:'/userCreation', element:<UserCreation />},
+  {path:'/logsPage', element:<LogsPage />},
+  {path:'/notificationPage', element:<NotificationPage />},
+  {path:'/myNotificationPage', element:<UserNotificationPage />},
+  {path:'/notificationPage/:id/edit', element:<NotificationPage />},
+  {path:'/organizationsPage', element:<OrganizationsPage />},
+  {path:'/request/new/:humanitarianId', element:<RequestPage />},
+  {path:'/request/:id', element:<RequestDetailsPage />},
+  {path:'/requests/incoming', element:<IncomingRequestsPage />},
+  {path:'/requests/accepted', element:<AcceptedRequestsPage />}
+]);
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+)

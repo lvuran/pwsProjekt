@@ -1,0 +1,11 @@
+
+#homePageContainer {
+    margin-top: 80px;
+}
+.Search{
+    width: 100%;
+}
+.Filter{
+    width: 100%;
+    background-color:red;
+}
