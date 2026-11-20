@@ -15,6 +15,7 @@ import ReportPage from './reportPage/Reportpage.jsx';
 import UserCreation from './userCreation/UserCreation.jsx';
 import LogsPage from './logsPage/LogsPage.jsx';
 import NotificationPage from './notificationPage/NotificationPage.jsx';
+import UserNotificationPage from './userNotificationsTable/UserNotificationsTable.jsx';
 
 const router= createBrowserRouter([
   {path:'/', element:<App />},
@@ -29,7 +30,9 @@ const router= createBrowserRouter([
   {path:'/posts/:id', element:<PostPage />},
   {path:'/userCreation', element:<UserCreation />},
   {path:'/logsPage', element:<LogsPage />},
-  {path:'/notificationPage', element:<NotificationPage />}
+  {path:'/notificationPage', element:<NotificationPage />},
+  {path:'/myNotificationPage', element:<UserNotificationPage />},
+  {path:'/notificationPage/:id/edit', element:<NotificationPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(

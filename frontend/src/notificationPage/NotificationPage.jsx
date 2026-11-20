@@ -1,133 +1,225 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../utils/html";
 
-
-
-
 function NotificationPage() {
   const navigate = useNavigate();
+  const { id } = useParams();          // undefined when creating a new notification
+  const isEdit = id !== undefined;
 
-    const [title, setTitle] = useState("")
-    const [description, setDescription] = useState("")
-    const [imagePath, setImagePath] = useState("")
-    const [type, setType] = useState("")
-    const [types, setTypes] = useState([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [imagePath, setImagePath] = useState("");
+  const [type, setType] = useState("");
+  const [types, setTypes] = useState([]);
+  const [status, setStatus] = useState("ACTIVE");   // only used when editing
 
-    const [error, setError] = useState("");
-    const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [loadingNotification, setLoadingNotification] = useState(isEdit);
+  const [uploading, setUploading] = useState(false);
 
+  // load the list of types
+  useEffect(() => {
+    const fetchTypes = async () => {
+      try {
+        const res = await axios.get("http://localhost:8081/notification/types", { withCredentials: true });
+        setTypes(res.data);
+      } catch (e) {
+        console.error("Greška: ", e);
+        setError("Nije moguće dohvatiti tipove obavijesti.");
+      }
+    };
+    fetchTypes();
+  }, []);
 
-    useEffect(() => {
-        const fetchTypes = async () => {
-        try {
-            const res = await axios.get("http://localhost:0000/notification/types", { withCredentials: true })
-            setTypes(res.data)
-        } catch (e) {
-            console.error("Greška: ", e)
-            setError("Nije moguće dohvatiti tipove obavijesti.")
-        }
-        };
-        fetchTypes();
-    }, []);
+  // when editing, load the existing notification into the inputs
+  useEffect(() => {
+    if (!isEdit) return;
 
+    const fetchNotification = async () => {
+      try {
+        const res = await axios.get(`http://localhost:8081/notification/${id}`, { withCredentials: true });
+        const n = res.data;
+        setTitle(n.title ?? "");
+        setDescription(n.description ?? "");
+        setImagePath(n.imagePath ?? "");
+        setType(n.type ?? "");
+        setStatus(n.active ?? "ACTIVE");
+      } catch (e) {
+        console.error("Greška: ", e);
+        setError("Nije moguće dohvatiti obavijest.");
+      } finally {
+        setLoadingNotification(false);
+      }
+    };
+    fetchNotification();
+  }, [id]);
 
+  // uploads the chosen image and keeps its URL in imagePath
+  const uploadImage = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-    const typeValid = type !== ""
-    const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img")
-    const titleValid = title.trim() !== ""
-    const imagePathValid = imagePath.trim() !== ""
+    const formData = new FormData();
+    formData.append("file", file);
 
-
-    const isFormValid = () => {
-        return typeValid && descriptionValid && titleValid && imagePathValid
+    setUploading(true);
+    try {
+      const res = await axios.post("http://localhost:8081/images", formData, { withCredentials: true });
+      setImagePath(res.data.url);
+    } catch (err) {
+      console.error("Greška kod učitavanja slike: ", err);
+      setError("Slika nije učitana.");
+    } finally {
+      setUploading(false);
     }
+  };
 
+  const typeValid = type !== "";
+  const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img");
+  const titleValid = title.trim() !== "";
+  const imagePathValid = imagePath.trim() !== "";
 
-  const saveReport = async (status) => {
-    setSubmitted(true)
-    setError("")
+  const isFormValid = () => {
+    return typeValid && descriptionValid && titleValid && imagePathValid;
+  };
+
+  // statusToSave is "ACTIVE", "DRAFT" or "INACTIVE"
+  const saveNotification = async (statusToSave) => {
+    setSubmitted(true);
+    setError("");
 
     if (!isFormValid()) {
       return;
     }
 
+    // id, userId and userName are NOT sent: the backend handles them
     const notificationDTO = {
       type: type,
       title: title.trim(),
-      description: description.trim(),
-      active: status,
+      description: description,
+      active: statusToSave,
       imagePath: imagePath.trim(),
     };
 
     try {
-      console.log(notificationDTO)
-      const response = await axios.post("http://localhost:0000/notification", notificationDTO, { withCredentials: true });
-      console.log(response)
-      navigate("/")
+      console.log(notificationDTO);
+      if (isEdit) {
+        await axios.put(`http://localhost:8081/notification/${id}`, notificationDTO, { withCredentials: true });
+      } else {
+        await axios.post("http://localhost:8081/notification", notificationDTO, { withCredentials: true });
+      }
+      navigate("/notifications/my");
     } catch (e) {
-      console.error("Greška u spremanju obavijesti: ", e)
-    };
-
+      console.error("Greška u spremanju obavijesti: ", e);
+      setError("Obavijest nije spremljena. Pokušajte ponovno.");
+    }
   };
+
+  // all hooks are above this line, so an early return is safe here
+  if (loadingNotification) {
+    return (
+      <>
+        <Header></Header>
+        <div className="container mt-4">Učitavanje...</div>
+      </>
+    );
+  }
 
   return (
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <h2 className="mb-4">Nova Obavijest</h2>
+        <h2 className="mb-4">{isEdit ? "Uredi obavijest" : "Nova obavijest"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
 
+        <div className="mb-3">
+          <label htmlFor="type" className="form-label">Tip obavijesti</label>
+          <select
+            id="type"
+            className={`form-select ${submitted ? (typeValid ? "is-valid" : "is-invalid") : ""}`}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
+            <option value="">Odaberi tip...</option>
+            {types.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+          {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip obavijesti.</div>}
+        </div>
 
+        <div className="mb-3">
+          <label htmlFor="title" className="form-label">Naslov</label>
+          <input
+            type="text"
+            id="title"
+            className={`form-control ${submitted ? (titleValid ? "is-valid" : "is-invalid") : ""}`}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)} />
+          {submitted && !titleValid && <div className="invalid-feedback">Naslov je obavezan.</div>}
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="image" className="form-label">Slika</label>
+          <input
+            type="file"
+            id="image"
+            accept="image/png, image/jpeg, image/gif, image/webp"
+            className={`form-control ${submitted ? (imagePathValid ? "is-valid" : "is-invalid") : ""}`}
+            onChange={uploadImage} />
+          {submitted && !imagePathValid && <div className="invalid-feedback">Slika je obavezna.</div>}
+          {uploading && <p className="text-muted mt-2">Učitavanje slike...</p>}
+          {imagePath && (
+            <img src={imagePath} alt="Pregled" className="mt-2" style={{ maxWidth: "300px", maxHeight: "200px" }} />
+          )}
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">Opis</label>
+          <RichTextEditor value={description} onChange={setDescription} />
+          {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
+        </div>
+
+        {isEdit ? (
+          <>
             <div className="mb-3">
-              <label htmlFor="type" className="form-label">Tip prijave</label>
+              <label htmlFor="status" className="form-label">Status</label>
               <select
-                id="type"
-                className={`form-select ${submitted ? (typeValid ? "is-valid" : "is-invalid") : ""}`}
-                value={type}
-                onChange={(e) => setType(e.target.value)}
+                id="status"
+                className="form-select w-auto"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
               >
-                <option value=""></option>
-                {types.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
+                <option value="ACTIVE">Aktivna</option>
+                <option value="INACTIVE">Neaktivna</option>
+                <option value="DRAFT">Skica</option>
               </select>
-              {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip prijave.</div>}
             </div>
-
-            <div className="mb-3">
-              <label htmlFor="place" className="form-label">Naslov</label>
-              <input
-                type="text"
-                id="title"
-                className={`form-control ${submitted ? (titleValid ? "is-valid" : "is-invalid") : ""}`}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)} />
-              {submitted && !titleValid && <div className="invalid-feedback">Naslov je obavezan.</div>}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">Opis</label>
-              <RichTextEditor value={description} onChange={setDescription} />
-                {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
-            </div>
-
-
-
-            <div className="col-md-12 justify-content-center align-items-center mb-3">
-                <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveReport("DRAFT")}>Spremi kao skicu</button>
-                <button className="btn btn-primary mb-2 me-3 mt-2" onClick={() => saveReport("ACTIVE")}>Objavi</button>
-
-            </div>
-            
-
-          </div>
-
+            <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
+              Spremi izmjene
+            </button>
+            <button className="btn btn-secondary mb-2" onClick={() => navigate("/notifications/my")}>
+              Odustani
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveNotification("DRAFT")}>
+              Spremi kao skicu
+            </button>
+            <button className="btn btn-primary mb-2 me-3 mt-2" onClick={() => saveNotification("ACTIVE")}>
+              Objavi
+            </button>
+          </>
+        )}
+      </div>
     </>
   );
 }

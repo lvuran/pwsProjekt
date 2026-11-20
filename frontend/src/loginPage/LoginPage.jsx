@@ -42,9 +42,6 @@ function LoginPage(){
 
 
 
-        
-
-
         {error && <div className="alert alert-danger">{error}</div>}
 
       <form className="row g-3" onSubmit={Login}>
