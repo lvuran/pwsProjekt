@@ -5,12 +5,15 @@ import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.model.AppUser;
+import tvz.hr.pws.projekt.model.Humanitarian;
 import tvz.hr.pws.projekt.model.Report;
 import tvz.hr.pws.projekt.model.Request;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
+import tvz.hr.pws.projekt.repository.HumanitarianRepository;
 import tvz.hr.pws.projekt.repository.NotificationRepository;
 import tvz.hr.pws.projekt.repository.RequestRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
+import tvz.hr.pws.projekt.service.HumanitarianService;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.RequestService;
 import tvz.hr.pws.projekt.service.UserService;
@@ -24,11 +27,13 @@ public class RequestServiceImpl implements RequestService {
     private final RequestRepository requestRepository;
     private final UserService userService;
     private final LogsService logsService;
+    private final HumanitarianRepository humanitarianRepository;
 
-    public RequestServiceImpl(RequestRepository requestRepository, UserRepository userRepository, UserService userService, LogsService logsService) {
+    public RequestServiceImpl(RequestRepository requestRepository, UserRepository userRepository, UserService userService, LogsService logsService, HumanitarianRepository humanitarianRepository) {
         this.requestRepository = requestRepository;
         this.userService = userService;
         this.logsService = logsService;
+        this.humanitarianRepository = humanitarianRepository;
     }
 
 
@@ -46,7 +51,13 @@ public class RequestServiceImpl implements RequestService {
         request.setAddress(requestDTO.getAddress());
         request.setX(requestDTO.getX());
         request.setY(requestDTO.getY());
-        request.setHumanitarian(null);
+        request.setAccepted(Boolean.FALSE);
+        Optional<Humanitarian> humanitarian = humanitarianRepository.findById(requestDTO.getHumanitarianId());
+        if (humanitarian.isPresent()) {
+        request.setHumanitarian(humanitarian.get());
+        }else {
+            return Boolean.FALSE;
+        }
         requestRepository.save(request);
         logsService.save(
                 "INFO",
@@ -167,6 +178,20 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    public List<RequestDTO> getAll() {
+        try {
+            List<Request> requests = requestRepository.findAll();
+            return mapDtos(requests);
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "RequestService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+    }
+
+    @Override
     public List<RequestDTO> mapDtos(List<Request> requests){
         List<RequestDTO> dtos = requests.stream().map(this::mapDTO).toList();
         return dtos;
@@ -185,7 +210,8 @@ public class RequestServiceImpl implements RequestService {
                 request.getAddress(),
                 request.getX(),
                 request.getY(),
-                request.getHumanitarian().getId());
+                request.getHumanitarian().getId(),
+                request.getAccepted());
     }
 
 }

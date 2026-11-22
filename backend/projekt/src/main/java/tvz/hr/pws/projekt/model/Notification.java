@@ -34,6 +34,10 @@ public class Notification {
     private String imagePath;
 
     @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "CATEGORY_ID", nullable = false)
+    private NotificationCategory category;
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "APPUSER_ID", nullable = false)
     private AppUser user;
 
@@ -101,6 +105,14 @@ public class Notification {
 
     public Type getType() {
         return type;
+    }
+
+    public NotificationCategory getCategory() {
+        return category;
+    }
+
+    public void setCategory(NotificationCategory category) {
+        this.category = category;
     }
 
     public void setType(Type type) {

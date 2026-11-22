@@ -23,7 +23,7 @@ import IncomingRequestsPage from './incomingRequestsPage/IncomingRequestsPage.js
 import AcceptedRequestsPage from './acceptedRequestsPage/AcceptedRequestsPage.jsx';
 
 const router= createBrowserRouter([
-  {path:'/', element:<App />},
+  {path:'/', element:<LoginPage />},
   {path:'/homePage', element:<HomePage />},
   {path:'/loginPage', element:<LoginPage />},
   {path:'/userRegistrationPage', element:<RegistrationPage />},

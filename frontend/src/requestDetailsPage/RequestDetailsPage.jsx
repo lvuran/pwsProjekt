@@ -52,7 +52,7 @@ function RequestDetailsPage() {
     setAccepting(true);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/request/${id}/accept`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
+      await axios.post(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
       navigate("/requests/accepted");
     } catch (e) {
       console.error("Greška kod prihvaćanja: ", e);

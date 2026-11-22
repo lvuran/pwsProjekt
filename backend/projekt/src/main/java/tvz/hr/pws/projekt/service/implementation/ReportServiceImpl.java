@@ -2,16 +2,19 @@ package tvz.hr.pws.projekt.service.implementation;
 
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
 import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.model.Request;
 import tvz.hr.pws.projekt.repository.ReportRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.ReportService;
+import tvz.hr.pws.projekt.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,21 +25,25 @@ public class ReportServiceImpl implements ReportService {
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
     private final LogsService logsService;
+    private final UserService userService;
 
-    public ReportServiceImpl(ReportRepository reportRepository, UserRepository userRepository, LogsService logsService) {
-        this.reportRepository = reportRepository;;
+    public ReportServiceImpl(ReportRepository reportRepository, UserRepository userRepository, LogsService logsService, UserService userService) {
+        this.reportRepository = reportRepository;
+        this.userService = userService;
+        ;
         this.userRepository = userRepository;
         this.logsService = logsService;
     }
 
     @Override
-    public Boolean createReport(ReportDTO reportDTO) {
+    public Boolean createReport(ReportDTO reportDTO, String username) {
         Report report = new Report();
         report.setType(reportDTO.getType());
         report.setDescription(reportDTO.getDescription());
         report.setPlace(reportDTO.getPlace());
-        Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
-        user.ifPresent(report::setUser);
+        AppUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        report.setUser(user);
         report.setPosted(LocalDateTime.now());
         report.setActive(true);
         report.setAddress(reportDTO.getAddress());
@@ -76,8 +83,6 @@ public class ReportServiceImpl implements ReportService {
             report1.setType(reportDTO.getType());
             report1.setDescription(reportDTO.getDescription());
             report1.setPlace(reportDTO.getPlace());
-            Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
-            user.ifPresent(report1::setUser);
             report1.setPosted(LocalDateTime.now());
             report1.setActive(true);
             report1.setAddress(reportDTO.getAddress());
@@ -129,6 +134,26 @@ public class ReportServiceImpl implements ReportService {
                     e.getMessage(),
                     ExceptionUtils.getStackTrace(e));
             return Boolean.FALSE;
+        }
+    }
+
+    @Override
+    public List<ReportDTO> getAllReportsByUser(String name) {
+        try {
+            Optional<AppUser> user = userRepository.findByUsername(name);
+            if (user.isPresent()) {
+                List<Report> reports = reportRepository.findByUserId(user.get().getId());
+                return mapDtos(reports);
+            }
+            else {
+                return null;
+            }
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "ReportService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
         }
     }
 

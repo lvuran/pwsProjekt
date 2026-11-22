@@ -48,7 +48,7 @@ public class HumanitarianServiceImpl implements HumanitarianService {
         Humanitarian humanitarian = humanitarianRepository.findByUserId(userService.loadCurrentUser().getId());
         try {
             Request request = requestRepository.findById(requestId).orElseThrow(()-> new RuntimeException("request not found"));
-            request.setHumanitarian(humanitarian);
+           request.setAccepted(Boolean.TRUE);
             requestRepository.save(request);
             return Boolean.TRUE;
         } catch (Exception e) {
@@ -74,6 +74,23 @@ public class HumanitarianServiceImpl implements HumanitarianService {
         }
     }
 
+    @Override
+    public List<RequestDTO> fetchAcceptedByHumanitarian() {
+
+        Humanitarian humanitarian = humanitarianRepository.findByUserId(userService.loadCurrentUser().getId());
+            List<Request> requests = requestRepository.findByHumanitarianId(humanitarian.getId());
+            return requestService.mapDtos(requests.stream().filter(request -> (request.getAccepted()==Boolean.TRUE) && (request.getActive()==Boolean.TRUE)).toList());
+    }
+
+
+    @Override
+    public List<RequestDTO> fetchIncomingByHumanitarian() {
+
+        Humanitarian humanitarian = humanitarianRepository.findByUserId(userService.loadCurrentUser().getId());
+        List<Request> requests = requestRepository.findByHumanitarianId(humanitarian.getId());
+        return requestService.mapDtos(requests.stream().filter(request -> (request.getAccepted()==Boolean.FALSE) && (request.getActive()==Boolean.TRUE) ).toList());
+    }
+
 
     private List<HumanitarianDTO> mapDtos(List<Humanitarian> humanitarians){
         List<HumanitarianDTO> dtos = humanitarians.stream().map(this::mapDTO).toList();
@@ -85,7 +102,6 @@ public class HumanitarianServiceImpl implements HumanitarianService {
                 humanitarian.getId(),
                 humanitarian.getUser().getId(),
                 humanitarian.getHelpTypes(),
-                humanitarian.getStocks(),
                 requestService.mapDtos(humanitarian.getAcceptedRequests()));
     }
 

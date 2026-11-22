@@ -52,7 +52,10 @@ public class Request {
     @Column
     private Long y;
 
-    public Request(Long id, AppUser user, Humanitarian humanitarian, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y) {
+    @Column
+    private Boolean accepted;
+
+    public Request(Long id, AppUser user, Humanitarian humanitarian, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Boolean accepted) {
         this.id = id;
         this.user = user;
         this.humanitarian = humanitarian;
@@ -65,6 +68,7 @@ public class Request {
         this.address = address;
         this.x = x;
         this.y = y;
+        this.accepted = accepted;
     }
 
     public Request() {
@@ -166,5 +170,13 @@ public class Request {
 
     public void setHumanitarian(Humanitarian humanitarian) {
         this.humanitarian = humanitarian;
+    }
+
+    public Boolean getAccepted() {
+        return accepted;
+    }
+
+    public void setAccepted(Boolean accepted) {
+        this.accepted = accepted;
     }
 }

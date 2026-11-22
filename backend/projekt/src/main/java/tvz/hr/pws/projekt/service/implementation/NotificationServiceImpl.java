@@ -5,10 +5,14 @@ import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
+import tvz.hr.pws.projekt.model.NotificationCategory;
+import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.repository.NotificationCategoryRepository;
 import tvz.hr.pws.projekt.repository.NotificationRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.NotificationService;
+import tvz.hr.pws.projekt.service.UserService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,13 +21,17 @@ import java.util.Optional;
 @Service
 public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
+    private final NotificationCategoryRepository notificationCategoryRepository;
     private final UserRepository userRepository;
     private final LogsService logsService;
+    private final UserService userService;
 
-    public NotificationServiceImpl(NotificationRepository notificationRepository, UserRepository userRepository, LogsService logsService) {
+    public NotificationServiceImpl(NotificationRepository notificationRepository, NotificationCategoryRepository notificationCategoryRepository, UserRepository userRepository, LogsService logsService, UserService userService) {
         this.notificationRepository = notificationRepository;
+        this.notificationCategoryRepository = notificationCategoryRepository;
         this.userRepository = userRepository;
         this.logsService = logsService;
+        this.userService = userService;
     }
 
 
@@ -36,6 +44,8 @@ public class NotificationServiceImpl implements NotificationService {
         user.ifPresent(notification::setUser);
         notification.setPosted(LocalDateTime.now());
         notification.setActive(true);
+        NotificationCategory category =  notificationCategoryRepository.findByName(notificationDTO.getCategory());
+        notification.setCategory(category);
         notificationRepository.save(notification);
         logsService.save(
                 "INFO",
@@ -121,6 +131,40 @@ public class NotificationServiceImpl implements NotificationService {
         }
     }
 
+    @Override
+    public List<NotificationDTO> getAllNotificationsByUser() {
+        try {
+            AppUser user = userService.loadCurrentUser();
+            List<Notification> notifications = notificationRepository.findByUserId(user.getId());
+            return mapDtos(notifications);
+        } catch (Exception e) {
+            logsService.save("ERROR",
+                    "NotificationService",
+                    e.getMessage(),
+                    ExceptionUtils.getStackTrace(e));
+            return null;
+        }
+    }
+
+    @Override
+    public List<NotificationCategory> getCategories() {
+        return notificationCategoryRepository.findAll();
+    }
+
+    @Override
+    public Boolean saveCategory(String name) {
+        notificationCategoryRepository.save(new NotificationCategory(name));
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public Boolean deleteCategory(String name) {
+        NotificationCategory notification = notificationCategoryRepository.findByName(name);
+
+        notificationCategoryRepository.delete(notification);
+        return Boolean.TRUE;
+    }
+
 
     private List<NotificationDTO> mapDtos(List<Notification> notifications){
         List<NotificationDTO> dtos = notifications.stream().map(this::mapDTO
@@ -136,6 +180,7 @@ public class NotificationServiceImpl implements NotificationService {
                 notification.getUser().getId(),
                 notification.getUser().getUsername(),
                 notification.getImagePath(),
-                notification.getType());
+                notification.getType(),
+                notification.getCategory().getName());
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
+import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.enumereation.Role;
 import tvz.hr.pws.projekt.repository.UserRepository;
@@ -115,16 +116,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Boolean update(AppUserDTO user) {
-            Optional<AppUser> user1 = userRepository.findById(user.getId());
+    public Boolean update(AppUserDTO user, String name) {
+            Optional<AppUser> user1 = userRepository.findByUsername(name);
             if (user1.isPresent()) {
-                user1.get().setUsername(user.getUsername());
-                user1.get().setPhoneNum(user.getPhoneNum());
-                user1.get().setName(user.getName());
-                user1.get().setSurname(user.getSurname());
-                user1.get().setEmail(user.getEmail());
-                user1.get().setAddress(user.getAddress());
-                user1.get().setBirthdate(user.getBirthdate());
+                if (user.getUsername() != null)
+                {user1.get().setUsername(user.getUsername());}
+                if (user.getPhoneNum() != null)
+                {user1.get().setPhoneNum(user.getPhoneNum());}
+                if (user.getName() != null)
+                {user1.get().setName(user.getName());}
+                if (user.getSurname() != null)
+                {user1.get().setSurname(user.getSurname());}
+                if (user.getEmail() != null)
+                {user1.get().setEmail(user.getEmail());}
+                if (user.getAddress() != null)
+                {user1.get().setAddress(user.getAddress());}
+                if (user.getBirthdate()!= null)
+                {user1.get().setBirthdate(user.getBirthdate());}
                 userRepository.save(user1.get());
             }
             return true;
@@ -142,10 +150,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AppUser changeUserRole(Role newRole) {
+    public Boolean changeUserRole(RoleDTO newRole) {
         AppUser user = loadCurrentUser();
-        user.setRole(newRole);
-        return userRepository.save(user);
+        user.setRole(newRole.getRole());
+        userRepository.save(user);
+        return Boolean.TRUE;
     }
 
 

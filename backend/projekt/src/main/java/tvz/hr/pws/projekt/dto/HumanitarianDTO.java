@@ -13,15 +13,13 @@ public class HumanitarianDTO {
     private Long id;
     private Long userId;
     private List<HelpType> helpTypes;
-    private List<Stock> stocks;
     private List<RequestDTO> acceptedRequests;
 
 
-    public HumanitarianDTO(Long id, Long userId, List<HelpType> helpTypes, List<Stock> stocks, List<RequestDTO> acceptedRequests) {
+    public HumanitarianDTO(Long id, Long userId, List<HelpType> helpTypes, List<RequestDTO> acceptedRequests) {
         this.id = id;
         this.userId = userId;
         this.helpTypes = helpTypes;
-        this.stocks = stocks;
         this.acceptedRequests = acceptedRequests;
     }
 
@@ -50,14 +48,6 @@ public class HumanitarianDTO {
 
     public void setHelpTypes(List<HelpType> helpTypes) {
         this.helpTypes = helpTypes;
-    }
-
-    public List<Stock> getStocks() {
-        return stocks;
-    }
-
-    public void setStocks(List<Stock> stocks) {
-        this.stocks = stocks;
     }
 
     public List<RequestDTO> getAcceptedRequests() {

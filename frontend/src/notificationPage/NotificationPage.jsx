@@ -27,7 +27,7 @@ function NotificationPage() {
   useEffect(() => {
     const fetchTypes = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/notification/types", { withCredentials: true }); //dohvat tipova obavijesti
+        const res = await axios.get("http://localhost:8081/notification/category", { withCredentials: true }); //dohvat tipova obavijesti
         setTypes(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -70,7 +70,7 @@ function NotificationPage() {
 
     setUploading(true);
     try {
-      const res = await axios.post("http://localhost:8081/images", formData, { withCredentials: true });
+      const res = await axios.post("http://localhost:8081/notification/images", formData, { withCredentials: true });
       setImagePath(res.data.url);
     } catch (err) {
       console.error("Greška kod učitavanja slike: ", err);
@@ -100,19 +100,19 @@ function NotificationPage() {
 
     // id, userId and userName are NOT sent: the backend handles them
     const notificationDTO = {
+      id: id,
       type: type,
       title: title.trim(),
       description: description,
-      active: statusToSave,
       imagePath: imagePath.trim(),
     };
 
     try {
       console.log(notificationDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/notification/${id}`, notificationDTO, { withCredentials: true }); //update obavijesti
+        await axios.put(`http://localhost:8081/notification/update`, notificationDTO, { withCredentials: true }); //update obavijesti
       } else {
-        await axios.post("http://localhost:8081/notification", notificationDTO, { withCredentials: true }); //nova obavijest
+        await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
       }
       navigate("/notifications/my");
     } catch (e) {
@@ -149,7 +149,7 @@ function NotificationPage() {
           >
             <option value="">Odaberi tip...</option>
             {types.map((t) => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t.name} value={t.name}>{t.name}</option>
             ))}
           </select>
           {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip obavijesti.</div>}

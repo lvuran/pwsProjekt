@@ -6,6 +6,7 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.HumanitarianDTO;
+import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.service.HumanitarianService;
 import tvz.hr.pws.projekt.service.UserService;
 
@@ -28,14 +29,25 @@ public class HumanitarianController {
     }
 
     @PatchMapping("/accept/{id}")
-    @Secured({"ROLE_ADMIN", "ROLE_TEACHER"})
+    @Secured({"ROLE_ADMIN", "ROLE_HUMANITARIAN"})
     public ResponseEntity<Boolean>acceptRequest(@PathVariable("id") Long id){
         return ResponseEntity.ok(humanitarianService.acceptRequest(id));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<HumanitarianDTO> getHumanitarianById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(humanitarianService.fetchHumanitarianById(id));
+    }
 
-   /*
-    HumanitarianDTO fetchHumanitarianById(Long id);*/
+    @GetMapping("/accepted")
+    public ResponseEntity<List<RequestDTO>> getAcceptedRequestByHumanitarian(){
+        return ResponseEntity.ok(humanitarianService.fetchAcceptedByHumanitarian());
+    }
+
+    @GetMapping("/incoming")
+    public ResponseEntity<List<RequestDTO>> getIncomingByHumanitarian(){
+        return ResponseEntity.ok(humanitarianService.fetchIncomingByHumanitarian());
+    }
 }
 
 

@@ -11,6 +11,7 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import Header from "../header/Header";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../utils/html";
+import { types } from "../utils/types";
 
 const customIcon = L.icon({
   iconUrl: markerIcon,
@@ -39,7 +40,7 @@ function ReportPage() {
   const { id } = useParams();          // undefined when creating a new report
   const isEdit = id !== undefined;
 
-  const [types, setTypes] = useState([]);
+  //const [types, setTypes] = useState([]);
   const [type, setType] = useState("");
   const [description, setDescription] = useState("");
   const [place, setPlace] = useState("");
@@ -53,7 +54,7 @@ function ReportPage() {
   const [loadingReport, setLoadingReport] = useState(isEdit);
 
   // load the list of types from the backend
-  useEffect(() => {
+ /* useEffect(() => {
     const fetchTypes = async () => {
       try {
         const res = await axios.get("http://localhost:8081/report/types", { withCredentials: true }); //dohvat tipova
@@ -64,7 +65,7 @@ function ReportPage() {
       }
     };
     fetchTypes();
-  }, []);
+  }, []);*/
 
   // when editing, load the existing report into the inputs
   useEffect(() => {
@@ -134,10 +135,10 @@ function ReportPage() {
 
     // id, posted and userId are NOT sent: the backend handles them.
     const reportDTO = {
+      id: id,
       type: type,
       place: place.trim(),
       description: description,
-      active: statusToSave,
       address: address.trim(),
       x: x,
       y: y,
@@ -146,11 +147,11 @@ function ReportPage() {
     try {
       console.log(reportDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/report/${id}`, reportDTO, { withCredentials: true }); //update reporta
-        navigate("/profile");      // change to your profile route
+        await axios.patch(`http://localhost:8081/report/update`, reportDTO, { withCredentials: true }); //update reporta
+        navigate("/profilePage");      // change to your profile route
       } else {
-        await axios.post("http://localhost:8081/report", reportDTO, { withCredentials: true });  //novi report
-        navigate("/");
+        await axios.post("http://localhost:8081/report/create", reportDTO, { withCredentials: true });  //novi report
+        navigate("/homePage");
       }
     } catch (e) {
       console.error("Greška u spremanju prijave: ", e);
@@ -189,7 +190,7 @@ function ReportPage() {
               >
                 <option value="">Odaberi tip...</option>
                 {types.map((t) => (
-                  <option key={t} value={t}>{t}</option>
+                  <option key={t.value} value={t.value}>{t.label}</option>
                 ))}
               </select>
               {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip prijave.</div>}
