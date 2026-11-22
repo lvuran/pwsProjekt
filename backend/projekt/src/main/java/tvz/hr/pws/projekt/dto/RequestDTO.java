@@ -20,8 +20,9 @@ public class RequestDTO {
     private Long x;
     private Long y;
     private Long humanitarianId;
+    private Boolean accepted;
 
-    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Long humanitarianId) {
+    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Long humanitarianId, Boolean accepted) {
         this.id = id;
         this.userId = userId;
         this.helpType = helpType;
@@ -34,6 +35,7 @@ public class RequestDTO {
         this.x = x;
         this.y = y;
         this.humanitarianId = humanitarianId;
+        this.accepted = accepted;
     }
 
     public RequestDTO() {
@@ -133,5 +135,13 @@ public class RequestDTO {
 
     public void setHumanitarianId(Long humanitarianId) {
         this.humanitarianId = humanitarianId;
+    }
+
+    public Boolean getAccepted() {
+        return accepted;
+    }
+
+    public void setAccepted(Boolean accepted) {
+        this.accepted = accepted;
     }
 }

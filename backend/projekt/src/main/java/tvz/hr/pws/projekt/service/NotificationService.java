@@ -2,6 +2,7 @@ package tvz.hr.pws.projekt.service;
 
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.model.Notification;
+import tvz.hr.pws.projekt.model.NotificationCategory;
 
 import java.util.List;
 
@@ -14,4 +15,7 @@ public interface NotificationService {
     List<NotificationDTO> getAllNotifications();
     Boolean deactivateNotification(Long id);
     List<NotificationDTO> getAllNotificationsByUser();
+    List<NotificationCategory> getCategories();
+    Boolean saveCategory(String name);
+    Boolean deleteCategory(String name);
 }

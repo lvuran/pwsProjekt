@@ -2,6 +2,7 @@ package tvz.hr.pws.projekt.service.implementation;
 
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
@@ -35,13 +36,14 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public Boolean createReport(ReportDTO reportDTO) {
+    public Boolean createReport(ReportDTO reportDTO, String username) {
         Report report = new Report();
         report.setType(reportDTO.getType());
         report.setDescription(reportDTO.getDescription());
         report.setPlace(reportDTO.getPlace());
-        Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
-        user.ifPresent(report::setUser);
+        AppUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        report.setUser(user);
         report.setPosted(LocalDateTime.now());
         report.setActive(true);
         report.setAddress(reportDTO.getAddress());
@@ -81,8 +83,6 @@ public class ReportServiceImpl implements ReportService {
             report1.setType(reportDTO.getType());
             report1.setDescription(reportDTO.getDescription());
             report1.setPlace(reportDTO.getPlace());
-            Optional<AppUser> user = userRepository.findById(reportDTO.getUserId());
-            user.ifPresent(report1::setUser);
             report1.setPosted(LocalDateTime.now());
             report1.setActive(true);
             report1.setAddress(reportDTO.getAddress());
@@ -138,11 +138,16 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public List<ReportDTO> getAllReportsByUser() {
+    public List<ReportDTO> getAllReportsByUser(String name) {
         try {
-            AppUser user = userService.loadCurrentUser();
-            List<Report> reports = reportRepository.findByUserId(user.getId());
-            return mapDtos(reports);
+            Optional<AppUser> user = userRepository.findByUsername(name);
+            if (user.isPresent()) {
+                List<Report> reports = reportRepository.findByUserId(user.get().getId());
+                return mapDtos(reports);
+            }
+            else {
+                return null;
+            }
         } catch (Exception e) {
             logsService.save("ERROR",
                     "ReportService",

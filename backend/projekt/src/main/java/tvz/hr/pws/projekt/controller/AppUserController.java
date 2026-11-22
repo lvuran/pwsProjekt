@@ -10,8 +10,11 @@ import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.dto.RegistrationDTO;
+import tvz.hr.pws.projekt.dto.RoleDTO;
+import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.service.UserService;
 
+import javax.management.loading.PrivateClassLoader;
 import java.security.Principal;
 import java.util.List;
 
@@ -28,6 +31,7 @@ public class AppUserController {
 
     @PostMapping("/register")
     public ResponseEntity<Boolean> register(@RequestBody RegistrationDTO dto) {
+        dto.getUser();
         return ResponseEntity.ok(userService.register(dto.getUser(), dto.getPassword()));
     }
 
@@ -58,8 +62,8 @@ public class AppUserController {
     }
 
     @PatchMapping("/update")
-    public ResponseEntity<Boolean> update(@RequestBody AppUserDTO user) {
-        return ResponseEntity.ok(userService.update(user));
+    public ResponseEntity<Boolean> update(@RequestBody AppUserDTO user, Principal principal) {
+        return ResponseEntity.ok(userService.update(user, principal.getName()));
     }
 
     @GetMapping("/me")
@@ -87,6 +91,13 @@ public class AppUserController {
     @GetMapping("/username-available")
     public ResponseEntity<Boolean> usernameCheck( @RequestBody String username) {
         return ResponseEntity.ok( Boolean.TRUE);
+    }
+
+
+    @PatchMapping("/role/change")
+    //@Secured({"ROLE_ADMIN", "ROLE_UNDECIDED"})
+    public ResponseEntity<Boolean> changeRole(@RequestBody RoleDTO newRole){
+        return ResponseEntity.ok(userService.changeUserRole(newRole));
     }
 
 }

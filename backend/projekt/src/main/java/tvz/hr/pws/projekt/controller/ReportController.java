@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.model.enumereation.Type;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.ReportService;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -22,8 +24,15 @@ public class ReportController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Boolean> createReport (@RequestBody ReportDTO reportDTO) {
-        return ResponseEntity.ok(reportService.createReport(reportDTO));
+    public ResponseEntity<Boolean> createReport (@RequestBody ReportDTO reportDTO, Principal principal) {
+
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        reportService.createReport(reportDTO, principal.getName());
+
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}")
@@ -52,7 +61,7 @@ public class ReportController {
     }
 
     @GetMapping("/user")
-    public ResponseEntity<List<ReportDTO>> getRequestByUser () {
-        return ResponseEntity.ok(reportService.getAllReportsByUser());
+    public ResponseEntity<List<ReportDTO>> getRequestByUser (Principal principal) {
+        return ResponseEntity.ok(reportService.getAllReportsByUser(principal.getName()));
     }
 }

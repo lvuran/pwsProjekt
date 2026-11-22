@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
+import tvz.hr.pws.projekt.model.NotificationCategory;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
@@ -60,6 +61,26 @@ public class NotificationController {
     @GetMapping("/user")
     public ResponseEntity<List<NotificationDTO>> getNotificationByUser () {
         return ResponseEntity.ok(notificationService.getAllNotificationsByUser());
+    }
+
+    @GetMapping("/category")
+    public ResponseEntity<List<NotificationCategory>> getCategories() {
+        return ResponseEntity.ok(notificationService.getCategories());
+    }
+
+    @PostMapping("/category/create")
+    public ResponseEntity<Boolean> saveCategory(@RequestBody String category) {
+        return ResponseEntity.ok(notificationService.saveCategory(category));
+    }
+
+    @PostMapping("/category/delete")
+    public ResponseEntity<Boolean> deleteCategory(@RequestBody String category) {
+        return ResponseEntity.ok(notificationService.deleteCategory(category));
+    }
+
+    @PostMapping("/images")
+    public ResponseEntity<Boolean> image(){
+        return ResponseEntity.ok(Boolean.TRUE);
     }
 
 }

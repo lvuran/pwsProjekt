@@ -34,13 +34,13 @@ function PostPage() {
 
 
       <div className="container mt-4 mb-4">
-        <Link to="/">Back</Link>
-        <h2 className="mt-3">{post.title}</h2>
-        <p className="text-muted">{post.category}</p>
+        <Link to="/homePage">Back</Link>
+        <h2 className="mt-3">{post.place}</h2>
+        <p className="text-muted">{post.type}</p>
 
         <div
           className="post-content"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.description) }}
         />
       </div>
     </>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const ROLE = "ORGANIZATION";
+const ROLE = "ROLE_HUMANITARIAN";
 
 function HumanitarianRegistrationPage() {
     const navigate = useNavigate();
@@ -71,7 +71,8 @@ function HumanitarianRegistrationPage() {
         };
 
         try {
-            const response = await axios.post("http://localhost:8081/register/humanitarian", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
+            console.log(registrationDTO);
+            const response = await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
             console.log(response);
             navigate("/loginPage");
         } catch (err) {

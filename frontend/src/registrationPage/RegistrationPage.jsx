@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const ROLE = "USER";
+const ROLE = "ROLE_USER";
 
 function RegistrationPage() {
     const navigate = useNavigate();
@@ -71,6 +71,7 @@ function RegistrationPage() {
         };
 
         try {
+            console.log(registrationDTO);
             const response = await axios.post("http://localhost:8081/user/register", registrationDTO);  //registracija
             console.log(response);
             navigate("/loginPage");

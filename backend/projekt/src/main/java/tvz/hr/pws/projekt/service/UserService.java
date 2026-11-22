@@ -2,6 +2,7 @@ package tvz.hr.pws.projekt.service;
 
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
+import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.enumereation.Role;
 
@@ -13,7 +14,7 @@ public interface UserService {
     Boolean editorRegister(AppUserDTO appUserDTO,PasswordDTO passwordDTO);
     AppUserDTO findByUsername(String username);
     List<AppUserDTO> findAll();
-    Boolean update(AppUserDTO user);
+    Boolean update(AppUserDTO user, String name);
     AppUser loadCurrentUser();
-    AppUser changeUserRole(Role newRole);
+    Boolean changeUserRole(RoleDTO newRole);
 }

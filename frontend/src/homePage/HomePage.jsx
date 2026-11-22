@@ -7,9 +7,10 @@ import Pagination from "../components/Pagination"
 import { stripHtml } from "../utils/html"
 import './HomePage.css'
 import axios from "axios"
+import { types } from "../utils/types"
 
 const PAGE_SIZE = 10
-const SEARCH_KEYS = ['title', 'content', 'category']
+const SEARCH_KEYS = ['type', 'description', 'place']
 
 function HomePage(){
     const [query, setQuery] = useState('')
@@ -32,9 +33,15 @@ function HomePage(){
             const matchesQuery =
                 q === '' ||
                 SEARCH_KEYS.some(key => {
-                const value = key === 'content' ? stripHtml(post.content) : post[key]
-                return (value ?? '').toString().toLowerCase().includes(q)})
+                 const value = key === 'description'
+                    ? stripHtml(post.description)
+                    : post[key];
 
+                return (value ?? '')
+                    .toString()
+                    .toLowerCase()
+                    .includes(q);
+            });
                 
             return matchesCategory && matchesQuery
         })
@@ -67,7 +74,7 @@ function HomePage(){
     }, [])
 
     const categories = useMemo(
-        () => [...new Set(posts.map(p => p.category).filter(Boolean))],
+        () => [...new Set(posts.map(p => p.type).filter(Boolean))],
         [posts]
     )
 
@@ -96,7 +103,7 @@ function HomePage(){
                         <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
                             <option value="all" className="Filter">All categories</option>
                             {categories.map(c => (
-                                <option key={c} value={c}>{c}</option>
+                                <option key={c} value={c}>{types[c] || c}</option>
                             ))}
                         </select>
                     </div>

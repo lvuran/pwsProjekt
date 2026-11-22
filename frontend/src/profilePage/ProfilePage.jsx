@@ -15,7 +15,7 @@ function ProfilePage() {
     useEffect(() => {
         const fetchReports = async () => {
             try {
-                const res = await axios.get("http://localhost:8080/report/user", { withCredentials: true });  //dohvat reportova od korisnika
+                const res = await axios.get("http://localhost:8081/report/user", { withCredentials: true });  //dohvat reportova od korisnika
                 setReports(res.data);
             } catch (e) {
                 console.error("Error: ", e);
@@ -26,14 +26,14 @@ function ProfilePage() {
     }, []);
 
     const editReport = (id) => {
-        navigate(`/report/${id}/edit`);
+        navigate(`/reportPage/${id}/edit`);
     };
 
     const deleteReport = async (id) => {
         if (!window.confirm("Jeste li sigurni da želite obrisati prijavu?")) return;
 
         try {
-            await axios.delete(`http://localhost:0000/report/delete/${id}`, { withCredentials: true });  //brisanje reporta po id
+            await axios.delete(`http://localhost:8081/report/delete/${id}`, { withCredentials: true });  //brisanje reporta po id
             setReports(reports.filter((r) => r.id !== id));   // remove it from the list on screen
         } catch (e) {
             console.error("Error deleting report: ", e);
@@ -58,7 +58,7 @@ function ProfilePage() {
     useEffect(() => {
         const fetchProfile = async () => {
         try {
-            const res = await axios.get("http://localhost:8081/me", { withCredentials: true });  //dohvat profila korisnika
+            const res = await axios.get("http://localhost:8081/user/me", { withCredentials: true });  //dohvat profila korisnika
             setProfile(res.data);
             setOriginal(res.data);
             console.log(res.data);
@@ -99,15 +99,15 @@ function ProfilePage() {
         const profileDTO = {
             username: profile.username,
             email: profile.email,
-            firstName: profile.firstName,
-            lastName: profile.lastName,
+            name: profile.name,
+            surname: profile.surname,
             address: profile.address,
-            phoneNumber: profile.phoneNumber,
+            phoneNum: profile.phoneNumber,
         };
 
         try {
             console.log(profileDTO);
-            const response = await axios.put("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
+            const response = await axios.patch("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
             console.log(response);
             setProfile(response.data);
             setOriginal(response.data);
@@ -178,24 +178,24 @@ function ProfilePage() {
                 </div>
 
                 <div className="mb-3">
-                <label htmlFor="firstName" className="form-label">First Name</label>
+                <label htmlFor="name" className="form-label">First Name</label>
                 <input
                     type="text"
-                    id="firstName"
-                    name="firstName"
+                    id="name"
+                    name="name"
                     className="form-control"
-                    value={profile.firstName ?? ""}
+                    value={profile.name ?? ""}
                     onChange={handleChange} />
                 </div>
 
                 <div className="mb-3">
-                <label htmlFor="lastName" className="form-label">Last Name</label>
+                <label htmlFor="surname" className="form-label">Last Name</label>
                 <input
                     type="text"
-                    id="lastName"
-                    name="lastName"
+                    id="surname"
+                    name="surname"
                     className="form-control"
-                    value={profile.lastName ?? ""}
+                    value={profile.surname ?? ""}
                     onChange={handleChange} />
                 </div>
 
@@ -211,13 +211,13 @@ function ProfilePage() {
                 </div>
 
                 <div className="mb-3">
-                <label htmlFor="phoneNumber" className="form-label">Phone Number</label>
+                <label htmlFor="phoneNum" className="form-label">Phone Number</label>
                 <input
                     type="tel"
-                    id="phoneNumber"
-                    name="phoneNumber"
+                    id="phoneNum"
+                    name="phoneNum"
                     className="form-control"
-                    value={profile.phoneNumber ?? ""}
+                    value={profile.phoneNum ?? ""}
                     onChange={handleChange} />
                 </div>
 

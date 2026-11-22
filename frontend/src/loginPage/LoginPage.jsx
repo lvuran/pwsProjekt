@@ -15,12 +15,16 @@ function LoginPage(){
 
     const navigate = useNavigate();
 
+     function handleGoogleLogin() {
+       
+        window.location.href = "http://localhost:8081/oauth2/authorization/google"
+     }
 
     const isFormValid = () => {
         return username.trim() !== "" && password.trim() !== "";
     };
 
-    const Login = (e) => {
+    const Login = async (e) => {
         e.preventDefault();
         setSubmitted(true);
 
@@ -31,8 +35,32 @@ function LoginPage(){
 
         setError("");
 
-        console.log("Username:", username);
-        console.log("Password:", password);
+         try {
+        const response = await fetch("http://localhost:8081/user/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            credentials: "include",
+            body: new URLSearchParams({
+                username: username,
+                password: password
+            })
+        });
+
+        if (response.ok) {
+            console.log("Login successful!");
+            navigate("/homePage");
+        } else if (response.status === 401) {
+            setError("Pogrešno korisničko ime ili lozinka.");
+        } else {
+            setError("Došlo je do greške prilikom prijave.");
+        }
+
+    } catch (error) {
+        console.error("Login error:", error);
+        setError("Nije moguće povezati se s poslužiteljem.");
+    }
     };
 
     return(
@@ -93,7 +121,18 @@ function LoginPage(){
 
     </div>
 
-        <GoogleAuth></GoogleAuth>
+       
+   <button
+      onClick={handleGoogleLogin}
+      className="btn btn-light border d-flex align-items-center mx-auto px-4 py-2"
+      style={{ maxWidth: "300px" }}
+   >
+      <img
+         src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+         alt="Google logo"
+         style={{ width: "20px", height: "20px", marginRight: "10px" }} />
+      <span className="fw-medium">Prijavi se sa Google računom</span>
+   </button>
         </>
     );
 

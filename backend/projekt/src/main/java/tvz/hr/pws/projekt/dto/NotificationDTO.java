@@ -11,8 +11,9 @@ public class NotificationDTO {
     private String userName;
     private String imagePath;
     private Type type;
+    private String category;
 
-    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type) {
+    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -20,6 +21,7 @@ public class NotificationDTO {
         this.userName = userName;
         this.imagePath = imagePath;
         this.type = type;
+        this.category = category;
     }
 
     public NotificationDTO() {
@@ -79,5 +81,13 @@ public class NotificationDTO {
 
     public void setType(Type type) {
         this.type = type;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 }
