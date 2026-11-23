@@ -17,7 +17,7 @@ function EditorHomePage() {
   useEffect(() => {
     const fetchTypes = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/notification/types", { withCredentials: true }); //dohvat tipova obavijesti
+        const res = await axios.get("http://localhost:8081/notification/category", { withCredentials: true }); //dohvat tipova obavijesti
         setTypes(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -45,7 +45,7 @@ function EditorHomePage() {
     }
 
     try {
-      await axios.post("http://localhost:8081/notification/types", { name: name }, { withCredentials: true });
+      await axios.post("http://localhost:8081/notification/category/create", { name: name }, { withCredentials: true });
       setTypes([...types, name]);
       setNewType("");
     } catch (err) {
@@ -63,7 +63,7 @@ function EditorHomePage() {
 
     setError("");
     try {
-      await axios.delete("http://localhost:8081/notification/types", {
+      await axios.delete("http://localhost:8081/notification/category/delete", {
         params: { name: name },
         withCredentials: true,
       });
