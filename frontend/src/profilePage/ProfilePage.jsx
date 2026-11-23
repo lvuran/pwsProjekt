@@ -102,15 +102,14 @@ function ProfilePage() {
             name: profile.name,
             surname: profile.surname,
             address: profile.address,
-            phoneNum: profile.phoneNumber,
+            phoneNum: profile.phoneNum,
         };
 
         try {
             console.log(profileDTO);
             const response = await axios.patch("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
             console.log(response);
-            setProfile(response.data);
-            setOriginal(response.data);
+            setOriginal(profile);
             setSuccess(true);
             setError(null);
             } catch (e) {
@@ -121,6 +120,7 @@ function ProfilePage() {
                     setError("Could not save changes");
                 }
             }
+
         };
 
     const cancelChanges = () => {

@@ -21,6 +21,10 @@ import RequestPage from './requestPage/RequestPage.jsx';
 import RequestDetailsPage from './requestDetailsPage/RequestDetailsPage.jsx';
 import IncomingRequestsPage from './incomingRequestsPage/IncomingRequestsPage.jsx';
 import AcceptedRequestsPage from './acceptedRequestsPage/AcceptedRequestsPage.jsx';
+import AllNotificationsPage from './allNotificationsPage/AllNotificationsPage.jsx';
+import EditorHomePage from './editorHomePage/EditorHomePage.jsx';
+import OrganizationHomePage from './organizationHomePage/OrganizationHomePage.jsx';
+
 
 const router= createBrowserRouter([
   {path:'/', element:<LoginPage />},
@@ -42,7 +46,10 @@ const router= createBrowserRouter([
   {path:'/request/new/:humanitarianId', element:<RequestPage />},
   {path:'/request/:id', element:<RequestDetailsPage />},
   {path:'/requests/incoming', element:<IncomingRequestsPage />},
-  {path:'/requests/accepted', element:<AcceptedRequestsPage />}
+  {path:'/requests/accepted', element:<AcceptedRequestsPage />},
+  {path:'/notifications', element:<AllNotificationsPage />},
+  {path:'/homePage/editor', element:<EditorHomePage />},
+  {path:'/homePage/organization', element:<OrganizationHomePage />}
 ]);
 
 createRoot(document.getElementById('root')).render(

@@ -33,7 +33,7 @@ function IncomingRequestsPage() {
 
   return (
     <>
-      <Header></Header>
+
       <div className="container mt-4 mb-4">
         <h2 className="mb-4">Pristigli zahtjevi</h2>
 
