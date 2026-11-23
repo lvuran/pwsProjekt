@@ -273,9 +273,9 @@ function ReportPage() {
                 <button className="btn btn-primary me-2" onClick={() => saveReport("ACTIVE")}>
                   Objavi
                 </button>
-                <button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
+                {/*<button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
                   Spremi kao skicu
-                </button>
+                </button>*/}
               </>
             )}
 

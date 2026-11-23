@@ -29,7 +29,7 @@ function HomePage(){
         const q = query.trim().toLowerCase()
 
         return posts.filter(post => {
-            const matchesCategory = category === 'all' || post.category === category
+            const matchesCategory = category === 'all' || post.type === category
             const matchesQuery =
                 q === '' ||
                 SEARCH_KEYS.some(key => {
@@ -103,7 +103,7 @@ function HomePage(){
                         <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
                             <option value="all" className="Filter">All categories</option>
                             {categories.map(c => (
-                                <option key={c} value={c}>{types[c] || c}</option>
+                                <option key={c} value={c}>{types.find(t => t.value === c)?.label ?? c}</option>
                             ))}
                         </select>
                     </div>

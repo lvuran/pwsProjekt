@@ -1,4 +1,5 @@
 import { stripHtml } from "../utils/html";
+import './UserReportsTable.css'
 
 const PREVIEW_LENGTH = 60;
 
@@ -18,7 +19,6 @@ const UserReportsTable = ({ data, onEdit, onDelete }) => {
             <th>Opis</th>
             <th>Mjesto</th>
             <th>Objavljeno</th>
-            <th>Status</th>
             <th></th>
           </tr>
         </thead>
@@ -34,10 +34,10 @@ const UserReportsTable = ({ data, onEdit, onDelete }) => {
                 <td className="text-nowrap">{new Date(report.posted).toLocaleDateString("hr-HR")}</td>
                 <td>{STATUS_LABELS[report.active] ?? report.active}</td>
                 <td className="text-nowrap">
-                  <button className="btn btn-sm btn-primary me-2" onClick={() => onEdit(report.id)}>
+                  <button className="btn btn-sm btn-primary me-2" onClick={() => onEdit(report.id)} id="gumb">
                     Uredi
                   </button>
-                  <button className="btn btn-sm btn-danger" onClick={() => onDelete(report.id)}>
+                  <button className="btn btn-sm btn-danger" onClick={() => onDelete(report.id)} id="gumb">
                     Obriši
                   </button>
                 </td>
