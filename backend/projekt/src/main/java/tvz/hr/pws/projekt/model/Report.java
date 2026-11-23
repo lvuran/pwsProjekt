@@ -39,12 +39,12 @@ public class Report {
     private String address;
 
     @Column
-    private Long x;
+    private Double x;
 
     @Column
-    private Long y;
+    private Double y;
 
-    public Report(Long id, Long y, Long x, String address, AppUser user, Boolean active, LocalDateTime posted, String description, String place, Type type) {
+    public Report(Long id, Double y, Double x, String address, AppUser user, Boolean active, LocalDateTime posted, String description, String place, Type type) {
         this.id = id;
         this.y = y;
         this.x = x;
@@ -124,19 +124,19 @@ public class Report {
         this.address = address;
     }
 
-    public Long getX() {
+    public Double getX() {
         return x;
     }
 
-    public void setX(Long x) {
+    public void setX(Double x) {
         this.x = x;
     }
 
-    public Long getY() {
+    public Double getY() {
         return y;
     }
 
-    public void setY(Long y) {
+    public void setY(Double y) {
         this.y = y;
     }
 }

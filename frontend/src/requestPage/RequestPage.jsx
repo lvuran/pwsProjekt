@@ -116,7 +116,7 @@ function RequestPage() {
       console.log(requestDTO);
       const response = await axios.post("http://localhost:8081/request/create", requestDTO, { withCredentials: true });  //novi zahtjev
       console.log(response);
-      navigate("/organizations");
+      navigate("/organizationsPage");
     } catch (e) {
       console.error("Greška kod slanja zahtjeva: ", e);
       setError("Zahtjev nije poslan. Pokušajte ponovno.");

@@ -52,7 +52,7 @@ function RequestDetailsPage() {
     setAccepting(true);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
+      await axios.patch(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
       navigate("/requests/accepted");
     } catch (e) {
       console.error("Greška kod prihvaćanja: ", e);
@@ -92,8 +92,8 @@ function RequestDetailsPage() {
             <p className="card-text"><strong>Mjesto:</strong> {request.place}</p>
             <p className="card-text"><strong>Adresa:</strong> {request.address}</p>
 
-            {request.userName && <p className="card-text"><strong>Podnositelj:</strong> {request.userName}</p>}
-            {request.userPhone && <p className="card-text"><strong>Telefon:</strong> {request.userPhone}</p>}
+            {request.requestingUser && <p className="card-text"><strong>Podnositelj:</strong> {request.requestingUser}</p>}
+            {request.phoneNum && <p className="card-text"><strong>Telefon:</strong> {request.phoneNum}</p>}
 
             <div className="border-top pt-3 mt-3">
               <strong>Opis:</strong>
@@ -116,7 +116,7 @@ function RequestDetailsPage() {
               </div>
             )}
 
-            {request.status === "PENDING" && (
+            {(request.accepted === false && request.active === true) && (
               <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={accepting}>
                 {accepting ? "Prihvaćanje..." : "Prihvati zahtjev"}
               </button>

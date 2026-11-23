@@ -18,6 +18,7 @@ function HumanitarianRegistrationPage() {
     const [phoneNum, setPhoneNum] = useState("");
     const [password, setPassword] = useState("");
     const [password2, setPassword2] = useState("");
+    const [helpTypes, setHelp] = useState([]);
 
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
@@ -25,7 +26,6 @@ function HumanitarianRegistrationPage() {
 
 
     const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
-    const birthdateValid = birthdate !== "" && new Date(birthdate) <= new Date();
     const passwordValid = password.length >= 8;
     const passwordsMatch = password === password2;
 
@@ -36,18 +36,18 @@ function HumanitarianRegistrationPage() {
             username.trim() !== "" &&
             !usernameTaken &&
             address.trim() !== "" &&
-            birthdateValid &&
             phoneNum.trim() !== "" &&
             passwordValid &&
             password2 !== "" &&
-            passwordsMatch;
+            passwordsMatch &&
+            helpTypes.length > 0;
     };
 
     const Register = async (e) => {
         e.preventDefault();
         setSubmitted(true);
         setError("");
-
+        console.log(emailValid);
         if (!isFormValid()) {
             return;
         }
@@ -68,6 +68,7 @@ function HumanitarianRegistrationPage() {
         const registrationDTO = {
             user: appUserDTO,
             password: passwordDTO,
+            helpTypes: helpTypes,
         };
 
         try {
@@ -165,19 +166,7 @@ function HumanitarianRegistrationPage() {
                         </div>
                     </div>
 
-                    <div className="row h-100 justify-content-center align-items-center">
-                        <div className="col-md-6">
-                            <label htmlFor="birthdate" className="form-label">Datum rođenja:</label>
-                            <input
-                                type="date"
-                                className={`form-control ${submitted ? (birthdateValid ? "is-valid" : "is-invalid") : ""}`}
-                                id="birthdate"
-                                value={birthdate}
-                                onChange={(e) => setBirthdate(e.target.value)} />
-                            {submitted && birthdate === "" && <div className="invalid-feedback">Datum rođenja je obavezan.</div>}
-                            {submitted && birthdate !== "" && !birthdateValid && <div className="invalid-feedback">Datum ne može biti u budućnosti.</div>}
-                        </div>
-                    </div>
+                  
 
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
@@ -219,6 +208,51 @@ function HumanitarianRegistrationPage() {
                             {submitted && password2 !== "" && !passwordsMatch && <div className="invalid-feedback">Lozinke se ne podudaraju.</div>}
                         </div>
                     </div>
+                  <div className="col-12">
+  <p className="fw-bold">Pomoć koju nudim:</p>
+
+  <div className="row">
+    {[
+      "ZDRAVSTVENA",
+      "SMJEŠTAJ",
+      "NAMIRNICE"
+    ].map((help, index) => (
+      <div className="col-md-4" key={index}>
+        <div className="form-check">
+          <input
+            className="form-check-input"
+            type="checkbox"
+            value={help}
+            id={`help${index}`}
+            checked={helpTypes.includes(help)}
+            onChange={(e) => {
+              if (e.target.checked) {
+                setHelp([...helpTypes, help]);
+              } else {
+                setHelp(
+                  helpTypes.filter((s) => s !== help)
+                );
+              }
+            }}
+          />
+
+          <label
+            className="form-check-label"
+            htmlFor={`help${index}`}
+          >
+            {help.charAt(0) + help.slice(1).toLowerCase()}
+          </label>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  {helpTypes.length === 0 && (
+    <div className="text-danger mt-1">
+      Odaberite barem jednu vrstu pomoći.
+    </div>
+  )}
+</div>
 
                     <div className="col-12 mb-4">
                         <button type="submit" className="btn btn-primary px-4 mb-4">

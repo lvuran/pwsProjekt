@@ -25,12 +25,14 @@ import java.util.Optional;
 @Service
 public class RequestServiceImpl implements RequestService {
     private final RequestRepository requestRepository;
+    private final UserRepository userRepository;
     private final UserService userService;
     private final LogsService logsService;
     private final HumanitarianRepository humanitarianRepository;
 
-    public RequestServiceImpl(RequestRepository requestRepository, UserRepository userRepository, UserService userService, LogsService logsService, HumanitarianRepository humanitarianRepository) {
+    public RequestServiceImpl(RequestRepository requestRepository, UserRepository userRepository, UserRepository userRepository1, UserService userService, LogsService logsService, HumanitarianRepository humanitarianRepository) {
         this.requestRepository = requestRepository;
+        this.userRepository = userRepository1;
         this.userService = userService;
         this.logsService = logsService;
         this.humanitarianRepository = humanitarianRepository;
@@ -38,10 +40,10 @@ public class RequestServiceImpl implements RequestService {
 
 
     @Override
-    public Boolean createRequest(RequestDTO requestDTO) {
+    public Boolean createRequest(RequestDTO requestDTO, String name) {
         Request request = new Request();
-        AppUser user = userService.loadCurrentUser();
-        request.setUser(user);
+        Optional<AppUser> user = userRepository.findByUsername(name);
+        request.setUser(user.get());
         request.setHelpType(requestDTO.getHelpType());
         request.setTitle(requestDTO.getTitle());
         request.setDescription(requestDTO.getDescription());
@@ -200,18 +202,21 @@ public class RequestServiceImpl implements RequestService {
     private RequestDTO mapDTO(Request request) {
         return new RequestDTO(
                 request.getId(),
-                request.getUser().getId(),
-                request.getHelpType(),
-                request.getTitle(),
-                request.getDescription(),
-                request.getPosted(),
-                request.getActive(),
-                request.getPlace(),
-                request.getAddress(),
-                request.getX(),
-                request.getY(),
+                request.getUser().getPhoneNum(),
+                request.getUser().getName().concat(" ".concat(request.getUser().getSurname())),
+                request.getAccepted(),
                 request.getHumanitarian().getId(),
-                request.getAccepted());
+                request.getY(),
+                request.getX(),
+                request.getAddress(),
+                request.getPlace(),
+                request.getActive(),
+                request.getPosted(),
+                request.getDescription(),
+                request.getTitle(),
+                request.getHelpType(),
+                request.getUser().getId(),
+                request.getUser().getEmail());
     }
 
 }
