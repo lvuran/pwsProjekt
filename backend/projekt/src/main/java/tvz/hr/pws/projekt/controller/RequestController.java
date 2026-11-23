@@ -9,6 +9,7 @@ import tvz.hr.pws.projekt.model.Report;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
 import tvz.hr.pws.projekt.service.RequestService;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -22,8 +23,11 @@ public class RequestController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Boolean> createReport (@RequestBody RequestDTO requestDTO) {
-        return ResponseEntity.ok(requestService.createRequest(requestDTO));
+    public ResponseEntity<Boolean> createReport (@RequestBody RequestDTO requestDTO, Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(requestService.createRequest(requestDTO, principal.getName()));
     }
 
     @GetMapping("/{id}")

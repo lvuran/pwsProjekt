@@ -10,6 +10,7 @@ import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.service.HumanitarianService;
 import tvz.hr.pws.projekt.service.UserService;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -30,8 +31,9 @@ public class HumanitarianController {
 
     @PatchMapping("/accept/{id}")
     @Secured({"ROLE_ADMIN", "ROLE_HUMANITARIAN"})
-    public ResponseEntity<Boolean>acceptRequest(@PathVariable("id") Long id){
-        return ResponseEntity.ok(humanitarianService.acceptRequest(id));
+    public ResponseEntity<Boolean>acceptRequest(@PathVariable("id") Long id, Principal principal){
+
+        return ResponseEntity.ok(humanitarianService.acceptRequest(id, principal.getName()));
     }
 
     @GetMapping("/{id}")
@@ -40,14 +42,30 @@ public class HumanitarianController {
     }
 
     @GetMapping("/accepted")
-    public ResponseEntity<List<RequestDTO>> getAcceptedRequestByHumanitarian(){
-        return ResponseEntity.ok(humanitarianService.fetchAcceptedByHumanitarian());
+    public ResponseEntity<List<RequestDTO>> getAcceptedRequestByHumanitarian(Principal principal){
+        return ResponseEntity.ok(humanitarianService.fetchAcceptedByHumanitarian(principal.getName()));
     }
 
     @GetMapping("/incoming")
-    public ResponseEntity<List<RequestDTO>> getIncomingByHumanitarian(){
-        return ResponseEntity.ok(humanitarianService.fetchIncomingByHumanitarian());
+    public ResponseEntity<List<RequestDTO>> getIncomingByHumanitarian(Principal principal){
+        return ResponseEntity.ok(humanitarianService.fetchIncomingByHumanitarian(principal.getName()));
     }
+
+    @PatchMapping("/status/accept/{id}")
+    public ResponseEntity<Boolean> accept(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(humanitarianService.acceptHumanitarian(id));
+    }
+
+    @PatchMapping("/status/reject/{id}")
+    public ResponseEntity<Boolean> reject(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(humanitarianService.rejectHumanitarian(id));
+    }
+
+    @GetMapping("/status/new")
+    public ResponseEntity<List<HumanitarianDTO>> getAllNewHumanitarians() {
+        return ResponseEntity.ok(humanitarianService.getAllNewHumanitarians());
+    }
+
 }
 
 

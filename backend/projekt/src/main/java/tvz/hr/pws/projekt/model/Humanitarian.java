@@ -2,7 +2,9 @@ package tvz.hr.pws.projekt.model;
 
 import jakarta.persistence.*;
 import org.antlr.v4.runtime.misc.NotNull;
+import tvz.hr.pws.projekt.model.enumereation.Accepted;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
+import tvz.hr.pws.projekt.model.enumereation.Role;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,10 @@ public class Humanitarian {
     @OneToOne
     @MapsId
     private AppUser user;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private Accepted accepted;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -33,11 +39,12 @@ public class Humanitarian {
             inverseJoinColumns = @JoinColumn(name = "REQUEST_ID"))
     private List<Request> acceptedRequests = new ArrayList<>();
 
-    public Humanitarian(Long id, AppUser user, List<HelpType> helpTypes, List<Request> acceptedRequests) {
+    public Humanitarian(Long id, AppUser user, List<HelpType> helpTypes, List<Request> acceptedRequests, Accepted accepted) {
         this.id = id;
         this.user = user;
         this.helpTypes = helpTypes;
         this.acceptedRequests = acceptedRequests;
+        this.accepted = accepted;
     }
 
     public Humanitarian() {
@@ -74,6 +81,14 @@ public class Humanitarian {
 
     public void setAcceptedRequests(List<Request> acceptedRequests) {
         this.acceptedRequests = acceptedRequests;
+    }
+
+    public Accepted getAccepted() {
+        return accepted;
+    }
+
+    public void setAccepted(Accepted accepted) {
+        this.accepted = accepted;
     }
 }
 

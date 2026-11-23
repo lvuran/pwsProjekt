@@ -10,10 +10,13 @@ import java.util.Optional;
 public interface HumanitarianService {
 
     List<HumanitarianDTO> getAllHumanitarians();
-    Boolean acceptRequest(Long requestId);
+    List<HumanitarianDTO> getAllNewHumanitarians();
+    Boolean acceptRequest(Long requestId, String name);
     HumanitarianDTO fetchHumanitarianById(Long id);
-    List<RequestDTO> fetchAcceptedByHumanitarian();
-    List<RequestDTO> fetchIncomingByHumanitarian();
+    List<RequestDTO> fetchAcceptedByHumanitarian(String name);
+    List<RequestDTO> fetchIncomingByHumanitarian(String name);
+    Boolean acceptHumanitarian(Long id);
+    Boolean rejectHumanitarian(Long id);
 
 
 }

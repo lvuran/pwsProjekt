@@ -1,5 +1,6 @@
 package tvz.hr.pws.projekt.service.implementation;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -9,11 +10,15 @@ import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
+import tvz.hr.pws.projekt.model.Humanitarian;
+import tvz.hr.pws.projekt.model.enumereation.HelpType;
 import tvz.hr.pws.projekt.model.enumereation.Role;
+import tvz.hr.pws.projekt.repository.HumanitarianRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.UserService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,11 +27,13 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final LogsService logsService;
+    private final HumanitarianRepository humanitarianRepository;
 
-    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, LogsService logsService) {
+    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, LogsService logsService, HumanitarianRepository humanitarianRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.logsService = logsService;
+        this.humanitarianRepository = humanitarianRepository;
     }
 
     @Override
@@ -52,7 +59,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Boolean humanitarianRegister(AppUserDTO user, PasswordDTO password) {
+    public Boolean humanitarianRegister(AppUserDTO user, PasswordDTO password, List<String> helpTypes) {
         AppUser user1 = new AppUser();
         user1.setAddress(user.getAddress());
         user1.setBirthdate(user.getBirthdate());
@@ -70,6 +77,13 @@ public class UserServiceImpl implements UserService {
                 "Novi korisnik " + user1.getUsername(),
                 null
         );
+        Optional<AppUser> user2 = userRepository.findByUsername(user.getUsername());
+        if (user2.isPresent()) {
+            Humanitarian humanitarian = new Humanitarian();
+            humanitarian.setUser(user2.get());
+            humanitarian.setHelpTypes(mapHelpTypes(helpTypes));
+            humanitarianRepository.save(humanitarian);
+        }
         return true;
     }
 
@@ -99,12 +113,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public AppUserDTO findByUsername(String username) {
         try {
-            return userRepository.findByUsername(username).map(r -> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum())).orElseThrow(()-> new RuntimeException("KOrisnik nije pronaden"));
-        }catch (Exception e) {
+            return userRepository.findByUsername(username).map(r -> new AppUserDTO(r.getId(), r.getName(), r.getSurname(), r.getEmail(), r.getUsername(), r.getRole(), r.getAddress(), r.getBirthdate(), r.getPhoneNum())).orElseThrow(() -> new RuntimeException("KOrisnik nije pronaden"));
+        } catch (Exception e) {
             logsService.save("ERROR",
                     "PostService",
                     e.getMessage(),
-                 "") ;//  ExceptionUtils.getStackTrace(e));
+                    "");//  ExceptionUtils.getStackTrace(e));
             return null;
         }
 
@@ -117,26 +131,33 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Boolean update(AppUserDTO user, String name) {
-            Optional<AppUser> user1 = userRepository.findByUsername(name);
-            if (user1.isPresent()) {
-                if (user.getUsername() != null)
-                {user1.get().setUsername(user.getUsername());}
-                if (user.getPhoneNum() != null)
-                {user1.get().setPhoneNum(user.getPhoneNum());}
-                if (user.getName() != null)
-                {user1.get().setName(user.getName());}
-                if (user.getSurname() != null)
-                {user1.get().setSurname(user.getSurname());}
-                if (user.getEmail() != null)
-                {user1.get().setEmail(user.getEmail());}
-                if (user.getAddress() != null)
-                {user1.get().setAddress(user.getAddress());}
-                if (user.getBirthdate()!= null)
-                {user1.get().setBirthdate(user.getBirthdate());}
-                userRepository.save(user1.get());
+        Optional<AppUser> user1 = userRepository.findByUsername(name);
+        if (user1.isPresent()) {
+            if (user.getUsername() != null) {
+                user1.get().setUsername(user.getUsername());
             }
-            return true;
+            if (user.getPhoneNum() != null) {
+                user1.get().setPhoneNum(user.getPhoneNum());
+            }
+            if (user.getName() != null) {
+                user1.get().setName(user.getName());
+            }
+            if (user.getSurname() != null) {
+                user1.get().setSurname(user.getSurname());
+            }
+            if (user.getEmail() != null) {
+                user1.get().setEmail(user.getEmail());
+            }
+            if (user.getAddress() != null) {
+                user1.get().setAddress(user.getAddress());
+            }
+            if (user.getBirthdate() != null) {
+                user1.get().setBirthdate(user.getBirthdate());
+            }
+            userRepository.save(user1.get());
         }
+        return true;
+    }
 
     @Override
     public AppUser loadCurrentUser() {
@@ -157,5 +178,17 @@ public class UserServiceImpl implements UserService {
         return Boolean.TRUE;
     }
 
-
+    private List<HelpType> mapHelpTypes(List<String> helpTypes) {
+        List<HelpType> list = new ArrayList<HelpType>();
+        for (String help : helpTypes) {
+            if (StringUtils.equals(help, "ZDRAVSTVENA")) {
+                list.add(HelpType.HELP_MEDICAL);
+            } else if (StringUtils.equals(help, "SMJEŠTAJ")) {
+                list.add(HelpType.HELP_SHELTER);
+            } else if (StringUtils.equals(help, "NAMIRNICE")) {
+                list.add(HelpType.HELP_FOOD);
+            }
+        }
+        return list;
+    }
 }

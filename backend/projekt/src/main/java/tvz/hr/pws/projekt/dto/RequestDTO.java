@@ -17,12 +17,15 @@ public class RequestDTO {
     private Boolean active;
     private String place;
     private String address;
-    private Long x;
-    private Long y;
+    private Double x;
+    private Double y;
     private Long humanitarianId;
     private Boolean accepted;
+    private String requestingUser;
+    private String phoneNum;
+    private String email;
 
-    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Long humanitarianId, Boolean accepted) {
+    public RequestDTO(Long id, Long userId, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Double x, Double y, Long humanitarianId, Boolean accepted) {
         this.id = id;
         this.userId = userId;
         this.helpType = helpType;
@@ -36,6 +39,25 @@ public class RequestDTO {
         this.y = y;
         this.humanitarianId = humanitarianId;
         this.accepted = accepted;
+    }
+
+    public RequestDTO(Long id, String phoneNum, String requestingUser, Boolean accepted, Long humanitarianId, Double y, Double x, String address, String place, Boolean active, LocalDateTime posted, String description, String title, HelpType helpType, Long userId, String email) {
+        this.id = id;
+        this.phoneNum = phoneNum;
+        this.requestingUser = requestingUser;
+        this.accepted = accepted;
+        this.humanitarianId = humanitarianId;
+        this.y = y;
+        this.x = x;
+        this.address = address;
+        this.place = place;
+        this.active = active;
+        this.posted = posted;
+        this.description = description;
+        this.title = title;
+        this.helpType = helpType;
+        this.userId = userId;
+        this.email = email;
     }
 
     public RequestDTO() {
@@ -113,19 +135,19 @@ public class RequestDTO {
         this.address = address;
     }
 
-    public Long getX() {
+    public Double getX() {
         return x;
     }
 
-    public void setX(Long x) {
+    public void setX(Double x) {
         this.x = x;
     }
 
-    public Long getY() {
+    public Double getY() {
         return y;
     }
 
-    public void setY(Long y) {
+    public void setY(Double y) {
         this.y = y;
     }
 
@@ -143,5 +165,29 @@ public class RequestDTO {
 
     public void setAccepted(Boolean accepted) {
         this.accepted = accepted;
+    }
+
+    public String getRequestingUser() {
+        return requestingUser;
+    }
+
+    public void setRequestingUser(String requestingUser) {
+        this.requestingUser = requestingUser;
+    }
+
+    public String getPhoneNum() {
+        return phoneNum;
+    }
+
+    public void setPhoneNum(String phoneNum) {
+        this.phoneNum = phoneNum;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
