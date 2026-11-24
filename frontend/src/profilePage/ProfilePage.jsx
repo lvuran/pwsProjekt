@@ -4,68 +4,53 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import { useNavigate } from "react-router-dom";
 import UserReportsTable from "../userReportsTable/UserReportsTable";
+import { useAuth } from "../context/AuthContext";
+import { HELP_TYPE_LABELS } from "../utils/helpTypes";
+import './ProfilePage.css'
 
 function ProfilePage() {
-
-
     const navigate = useNavigate();
-    const [reports, setReports] = useState([]);
-    const [reportsError, setReportsError] = useState("");
-
-    useEffect(() => {
-        const fetchReports = async () => {
-            try {
-                const res = await axios.get("http://localhost:8081/report/user", { withCredentials: true });  //dohvat reportova od korisnika
-                setReports(res.data);
-            } catch (e) {
-                console.error("Error: ", e);
-                setReportsError("Could not load reports");
-            }
-        };
-        fetchReports();
-    }, []);
-
-    const editReport = (id) => {
-        navigate(`/reportPage/${id}/edit`);
-    };
-
-    const deleteReport = async (id) => {
-        if (!window.confirm("Jeste li sigurni da želite obrisati prijavu?")) return;
-
-        try {
-            await axios.delete(`http://localhost:8081/report/delete/${id}`, { withCredentials: true });  //brisanje reporta po id
-            setReports(reports.filter((r) => r.id !== id));   // remove it from the list on screen
-        } catch (e) {
-            console.error("Error deleting report: ", e);
-            setReportsError("Could not delete report");
-        }
-    };
-
-
-
-
-//---------------------------------------------------------------------------------
-
-
-
+    const { setUser, refreshUser } = useAuth();
 
     const [profile, setProfile] = useState(null);
     const [original, setOriginal] = useState(null);
+    const [helpTypes, setHelpTypes] = useState([]);                 // only used by organizations
+    const [originalHelpTypes, setOriginalHelpTypes] = useState([]);
+    const [reports, setReports] = useState([]);                     // only used by normal users
+
     const [error, setError] = useState(null);
+    const [reportsError, setReportsError] = useState("");
     const [usernameError, setUsernameError] = useState(null);
     const [success, setSuccess] = useState(false);
 
+    const isHumanitarian = profile?.role === "ROLE_HUMANITARIAN";
+    const isNormalUser = profile?.role === "ROLE_USER";
+
+    // load the profile first, then the data that depends on the role
     useEffect(() => {
         const fetchProfile = async () => {
-        try {
-            const res = await axios.get("http://localhost:8081/user/me", { withCredentials: true });  //dohvat profila korisnika
-            setProfile(res.data);
-            setOriginal(res.data);
-            console.log(res.data);
-        } catch (error) {
-            console.error("Error: ", error);
-            setError("Could not load profile");
-        }
+            try {
+                const res = await axios.get("http://localhost:8081/user/me", { withCredentials: true });  //dohvat profila korisnika
+                setProfile(res.data);
+                setOriginal(res.data);
+
+                if (res.data.role === "ROLE_HUMANITARIAN") {
+                    const h = await axios.get("http://localhost:8081/humanitarian/me", { withCredentials: true });  //dohvat podataka organizacije
+                    setHelpTypes(h.data.helpTypes ?? []);
+                    setOriginalHelpTypes(h.data.helpTypes ?? []);
+                } else if (res.data.role === "ROLE_USER") {
+                    try {
+                        const r = await axios.get("http://localhost:8081/report/user", { withCredentials: true });  //dohvat reportova od korisnika
+                        setReports(r.data);
+                    } catch (e) {
+                        console.error("Error: ", e);
+                        setReportsError("Could not load reports");
+                    }
+                }
+            } catch (e) {
+                console.error("Error: ", e);
+                setError("Could not load profile");
+            }
         };
         fetchProfile();
     }, []);
@@ -77,24 +62,45 @@ function ProfilePage() {
         if (name === "username") setUsernameError(null);
     };
 
+    // adds the type if it isn't selected, removes it if it is
+    const toggleHelpType = (type) => {
+        if (helpTypes.includes(type)) {
+            setHelpTypes(helpTypes.filter((t) => t !== type));
+        } else {
+            setHelpTypes([...helpTypes, type]);
+        }
+        setSuccess(false);
+    };
 
     const checkUsername = async () => {
         const username = profile.username.trim();
         if (!username || username === original.username) return;
 
         try {
-        const res = await axios.get("http://localhost:8081/user/username-available", {  //provjera dostupnosti username-a
-            params: { username: username },
-            withCredentials: true,
-        });
-        if (!res.data) setUsernameError("Username is already taken");
+            const res = await axios.get("http://localhost:8081/user/username-available", {  //provjera dostupnosti username-a
+                params: { username: username },
+                withCredentials: true,
+            });
+            if (!res.data) setUsernameError("Username is already taken");
         } catch (error) {
             console.error("Error checking username: ", error);
         }
     };
 
+    // true when the user fields were changed / when the help types were changed
+    const userChanged = profile && JSON.stringify(profile) !== JSON.stringify(original);
+    const typesChanged =
+        [...helpTypes].sort().join(",") !== [...originalHelpTypes].sort().join(",");
+    const isChanged = userChanged || typesChanged;
+    const helpTypesValid = !isHumanitarian || helpTypes.length > 0;
+
     const saveProfile = async () => {
         if (usernameError) return;
+
+        if (!helpTypesValid) {
+            setError("Odaberite barem jednu vrstu pomoći.");
+            return;
+        }
 
         const profileDTO = {
             username: profile.username,
@@ -105,50 +111,103 @@ function ProfilePage() {
             phoneNum: profile.phoneNum,
         };
 
+        // id, userId and acceptedRequests are NOT sent: the backend handles them
+        const humanitarianDTO = {
+            helpTypes: helpTypes,
+        };
+
         try {
-            console.log(profileDTO);
-            const response = await axios.patch("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
-            console.log(response);
-            setOriginal(profile);
+            if (userChanged) {
+                await axios.patch("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
+                setOriginal(profile);
+                refreshUser();   // keeps the header in sync (username can change)
+            }
+            if (isHumanitarian && typesChanged) {
+                await axios.patch("http://localhost:8081/humanitarian/update", humanitarianDTO, { withCredentials: true });  //update organizacije
+                setOriginalHelpTypes(helpTypes);
+            }
             setSuccess(true);
             setError(null);
-            } catch (e) {
-                console.error("Error saving profile: ", e);
-                if (e.response && e.response.status === 409) {
-                    setUsernameError("Username is already taken");
-                } else {
-                    setError("Could not save changes");
-                }
+        } catch (e) {
+            console.error("Error saving profile: ", e);
+            if (e.response && e.response.status === 409) {
+                setUsernameError("Username is already taken");
+            } else {
+                setError("Could not save changes");
             }
-
-        };
+        }
+    };
 
     const cancelChanges = () => {
         setProfile(original);
+        setHelpTypes(originalHelpTypes);
         setUsernameError(null);
+        setError(null);
         setSuccess(false);
     };
 
+    const editReport = (id) => {
+        navigate(`/reportPage/${id}/edit`);
+    };
+
+    const deleteReport = async (id) => {
+        if (!window.confirm("Jeste li sigurni da želite obrisati prijavu?")) return;
+
+        try {
+            await axios.delete(`http://localhost:8081/report/delete/${id}`, { withCredentials: true });  //brisanje reporta po id
+            setReports(reports.filter((r) => r.id !== id));
+        } catch (e) {
+            console.error("Error deleting report: ", e);
+            setReportsError("Could not delete report");
+        }
+    };
+
+    const deleteProfile = async () => {
+        if (!window.confirm("Jeste li sigurni da želite obrisati profil?")) return;
+
+        try {
+            await axios.delete("http://localhost:8081/user/delete", { withCredentials: true });  //brisanje profila
+            setUser(null);
+            navigate("/homePage");
+        } catch (e) {
+            console.error("Error deleting profile: ", e);
+            setError("Could not delete profile");
+        }
+    };
+
+    const logOut = async () => {
+        if (!window.confirm("Jeste li sigurni da se želite odjaviti?")) return;
+
+        try {
+            await axios.post("http://localhost:8081/user/logout", {}, { withCredentials: true });  //logout
+            setUser(null);
+            navigate("/loginPage");
+        } catch (e) {
+            console.error("Error logging out: ", e);
+            setError("Could not log out");
+        }
+    };
+
+    // all hooks are above this line, so an early return is safe here
     if (!profile) {
         return (
-        <>
-            <Header></Header>
-            <div className="container mt-4">{error ? <p className="text-danger">{error}</p> : <p>Loading...</p>}</div>
-        </>
+            <>
+                <Header></Header>
+                <div className="container mt-4">{error ? <p className="text-danger">{error}</p> : <p>Loading...</p>}</div>
+            </>
         );
     }
-
-    const isChanged = JSON.stringify(profile) !== JSON.stringify(original);
-
-
-
-
 
     return (
         <>
         <Header></Header>
         <div className="container mt-4 mb-4">
             <h2 className="mb-4">Profile</h2>
+
+            <div className="mb-3">
+                <button className="btn btn-warning me-2 gumb" onClick={() => logOut()}>Log out</button>
+                <button className="btn btn-danger gumb" onClick={() => deleteProfile()}>Delete Profile</button>
+            </div>
 
             <div className="card shadow-sm">
             <div className="card-body">
@@ -222,6 +281,25 @@ function ProfilePage() {
                 </div>
 
 
+                {isHumanitarian && (
+                    <div className="mb-3">
+                        <label className="form-label">Vrste pomoći</label>
+                        {Object.keys(HELP_TYPE_LABELS).map((type) => (
+                            <div className="form-check" key={type}>
+                                <input
+                                    type="checkbox"
+                                    className="form-check-input"
+                                    id={type}
+                                    checked={helpTypes.includes(type)}
+                                    onChange={() => toggleHelpType(type)} />
+                                <label htmlFor={type} className="form-check-label">
+                                    {HELP_TYPE_LABELS[type]}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
                 <div className="mb-3">
                 <label htmlFor="role" className="form-label">Role</label>
                 <input
@@ -254,24 +332,17 @@ function ProfilePage() {
             </div>
 
 
-            <div className="card shadow-sm mt-4">
-                <div className="card-body">
-                    <h4 className="mb-3">Moje prijave</h4>
-                    {reportsError && <p className="text-danger">{reportsError}</p>}
-                    <UserReportsTable data={reports} onEdit={editReport} onDelete={deleteReport} />
+            {isNormalUser && (
+                <div className="card shadow-sm mt-4">
+                    <div className="card-body">
+                        <h4 className="mb-3">Moje prijave</h4>
+                        {reportsError && <p className="text-danger">{reportsError}</p>}
+                        <UserReportsTable data={reports} onEdit={editReport} onDelete={deleteReport} />
+                    </div>
                 </div>
-            </div>
-
-
+            )}
 
         </div>
-
-
-
-
-
-
-
         </>
     );
 }

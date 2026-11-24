@@ -3,6 +3,7 @@ import Header from '../header/Header'
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { HELP_TYPE_LABELS } from "../utils/helpTypes";
 
 const ROLE = "ROLE_HUMANITARIAN";
 
@@ -18,16 +19,17 @@ function HumanitarianRegistrationPage() {
     const [phoneNum, setPhoneNum] = useState("");
     const [password, setPassword] = useState("");
     const [password2, setPassword2] = useState("");
+    const [helpTypes, setHelpTypes] = useState([]);   // e.g. ["HELP_FOOD", "HELP_MEDICAL"]
 
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [usernameTaken, setUsernameTaken] = useState(false);
 
-
     const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
     const birthdateValid = birthdate !== "" && new Date(birthdate) <= new Date();
     const passwordValid = password.length >= 8;
     const passwordsMatch = password === password2;
+    const helpTypesValid = helpTypes.length > 0;
 
     const isFormValid = () => {
         return name.trim() !== "" &&
@@ -40,7 +42,17 @@ function HumanitarianRegistrationPage() {
             phoneNum.trim() !== "" &&
             passwordValid &&
             password2 !== "" &&
-            passwordsMatch;
+            passwordsMatch &&
+            helpTypesValid;
+    };
+
+
+    const toggleHelpType = (type) => {
+        if (helpTypes.includes(type)) {
+            setHelpTypes(helpTypes.filter((t) => t !== type));
+        } else {
+            setHelpTypes([...helpTypes, type]);
+        }
     };
 
     const Register = async (e) => {
@@ -65,14 +77,19 @@ function HumanitarianRegistrationPage() {
         const passwordDTO = {
             password: password,
         };
+        // id, userId and acceptedRequests are NOT sent: the backend handles them
+        const humanitarianDTO = {
+            helpTypes: helpTypes,
+        };
         const registrationDTO = {
             user: appUserDTO,
             password: passwordDTO,
+            humanitarian: humanitarianDTO,
         };
 
         try {
             console.log(registrationDTO);
-            const response = await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
+            const response = await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO);  //registracija sa registerDTO (userDTO + passwordDTO + humanitarianDTO)
             console.log(response);
             navigate("/loginPage");
         } catch (err) {
@@ -189,6 +206,28 @@ function HumanitarianRegistrationPage() {
                                 value={phoneNum}
                                 onChange={(e) => setPhoneNum(e.target.value)} />
                             {submitted && phoneNum.trim() === "" && <div className="invalid-feedback">Broj telefona je obavezan.</div>}
+                        </div>
+                    </div>
+
+                    <div className="row h-100 justify-content-center align-items-center">
+                        <div className="col-md-6">
+                            <label className="form-label">Vrste pomoći:</label>
+                            {Object.keys(HELP_TYPE_LABELS).map((type) => (
+                                <div className="form-check" key={type}>
+                                    <input
+                                        type="checkbox"
+                                        className={`form-check-input ${submitted && !helpTypesValid ? "is-invalid" : ""}`}
+                                        id={type}
+                                        checked={helpTypes.includes(type)}
+                                        onChange={() => toggleHelpType(type)} />
+                                    <label htmlFor={type} className="form-check-label">
+                                        {HELP_TYPE_LABELS[type]}
+                                    </label>
+                                </div>
+                            ))}
+                            {submitted && !helpTypesValid && (
+                                <div className="text-danger mt-1">Odaberite barem jednu vrstu pomoći.</div>
+                            )}
                         </div>
                     </div>
 

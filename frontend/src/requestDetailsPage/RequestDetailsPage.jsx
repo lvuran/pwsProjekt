@@ -25,6 +25,7 @@ const customIcon = L.icon({
 const STATUS_LABELS = {
   PENDING: "Na čekanju",
   ACCEPTED: "Prihvaćen",
+  REJECTED: "Odbijen"
 };
 
 function RequestDetailsPage() {
@@ -33,7 +34,7 @@ function RequestDetailsPage() {
 
   const [request, setRequest] = useState(null);
   const [error, setError] = useState("");
-  const [accepting, setAccepting] = useState(false);
+  const [action, setAction] = useState(false);
 
   useEffect(() => {
     const fetchRequest = async () => {
@@ -49,7 +50,7 @@ function RequestDetailsPage() {
   }, [id]);
 
   const acceptRequest = async () => {
-    setAccepting(true);
+    setAction("accepting");
     setError("");
     try {
       await axios.post(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
@@ -58,7 +59,21 @@ function RequestDetailsPage() {
       console.error("Greška kod prihvaćanja: ", e);
       setError("Zahtjev nije prihvaćen. Pokušajte ponovno.");
     } finally {
-      setAccepting(false);
+      setAction(null);
+    }
+  };
+
+  const rejectRequest = async () => {
+    setAction("rejecting");
+    setError("");
+    try {
+      await axios.post(`http://localhost:8081/request/deactivate/${id}`, {}, { withCredentials: true });  // odbijanje zahtjeva
+      navigate("/requests/incoming");
+    } catch (e) {
+      console.error("Greška kod prihvaćanja: ", e);
+      setError("Zahtjev nije prihvaćen. Pokušajte ponovno.");
+    } finally {
+      setAction(null);
     }
   };
 
@@ -117,10 +132,29 @@ function RequestDetailsPage() {
             )}
 
             {request.status === "PENDING" && (
-              <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={accepting}>
-                {accepting ? "Prihvaćanje..." : "Prihvati zahtjev"}
+              <>
+              <button className="btn btn-danger mt-4 me-2" onClick={() => rejectRequest()} disabled={action !==null}>
+                {action === "rejecting" ? "Odbijanje..." : "Odbij zahtjev"}
               </button>
+              <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={action!==null}>
+                {action === "accepting" ? "Prihvaćanje..." : "Prihvati zahtjev"}
+              </button>
+              </>
+              
             )}
+
+
+            {request.status === "ACCEPTED" && (
+              <>
+              <button className="btn btn-success mt-4" onClick={() => rejectRequest()} disabled={action!==null}>
+                {action === "rejecting" ? "Arhiviranje..." : "Završi zahtjev"}
+              </button>
+
+              </>
+              
+            )}
+
+
           </div>
         </div>
       </div>
