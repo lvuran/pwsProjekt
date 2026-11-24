@@ -24,6 +24,7 @@ import AcceptedRequestsPage from './acceptedRequestsPage/AcceptedRequestsPage.js
 import AllNotificationsPage from './allNotificationsPage/AllNotificationsPage.jsx';
 import EditorHomePage from './editorHomePage/EditorHomePage.jsx';
 import OrganizationHomePage from './organizationHomePage/OrganizationHomePage.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 
 const router= createBrowserRouter([
@@ -54,6 +55,8 @@ const router= createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+        <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

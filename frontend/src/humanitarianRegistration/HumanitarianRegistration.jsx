@@ -166,7 +166,7 @@ function HumanitarianRegistrationPage() {
                         </div>
                     </div>
 
-                  
+
 
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
