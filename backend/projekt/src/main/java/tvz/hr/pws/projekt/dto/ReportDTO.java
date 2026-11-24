@@ -17,10 +17,10 @@ public class ReportDTO {
     private Boolean active;
     private Long userId;
     private String address;
-    private Long x;
-    private Long y;
+    private Double x;
+    private Double y;
 
-    public ReportDTO(Long id, Type type, String place, String description, LocalDateTime posted, Boolean active, Long userId, String address, Long x, Long y) {
+    public ReportDTO(Long id, Type type, String place, String description, LocalDateTime posted, Boolean active, Long userId, String address, Double x, Double y) {
         this.id = id;
         this.type = type;
         this.place = place;
@@ -97,19 +97,19 @@ public class ReportDTO {
         this.address = address;
     }
 
-    public Long getX() {
+    public Double getX() {
         return x;
     }
 
-    public void setX(Long x) {
+    public void setX(Double x) {
         this.x = x;
     }
 
-    public Long getY() {
+    public Double getY() {
         return y;
     }
 
-    public void setY(Long y) {
+    public void setY(Double y) {
         this.y = y;
     }
 }

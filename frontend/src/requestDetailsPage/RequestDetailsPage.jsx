@@ -25,7 +25,6 @@ const customIcon = L.icon({
 const STATUS_LABELS = {
   PENDING: "Na čekanju",
   ACCEPTED: "Prihvaćen",
-  REJECTED: "Odbijen"
 };
 
 function RequestDetailsPage() {
@@ -34,7 +33,7 @@ function RequestDetailsPage() {
 
   const [request, setRequest] = useState(null);
   const [error, setError] = useState("");
-  const [action, setAction] = useState(false);
+  const [accepting, setAccepting] = useState(false);
 
   useEffect(() => {
     const fetchRequest = async () => {
@@ -50,30 +49,16 @@ function RequestDetailsPage() {
   }, [id]);
 
   const acceptRequest = async () => {
-    setAction("accepting");
+    setAccepting(true);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
+      await axios.patch(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
       navigate("/requests/accepted");
     } catch (e) {
       console.error("Greška kod prihvaćanja: ", e);
       setError("Zahtjev nije prihvaćen. Pokušajte ponovno.");
     } finally {
-      setAction(null);
-    }
-  };
-
-  const rejectRequest = async () => {
-    setAction("rejecting");
-    setError("");
-    try {
-      await axios.post(`http://localhost:8081/request/deactivate/${id}`, {}, { withCredentials: true });  // odbijanje zahtjeva
-      navigate("/requests/incoming");
-    } catch (e) {
-      console.error("Greška kod prihvaćanja: ", e);
-      setError("Zahtjev nije prihvaćen. Pokušajte ponovno.");
-    } finally {
-      setAction(null);
+      setAccepting(false);
     }
   };
 
@@ -107,8 +92,8 @@ function RequestDetailsPage() {
             <p className="card-text"><strong>Mjesto:</strong> {request.place}</p>
             <p className="card-text"><strong>Adresa:</strong> {request.address}</p>
 
-            {request.userName && <p className="card-text"><strong>Podnositelj:</strong> {request.userName}</p>}
-            {request.userPhone && <p className="card-text"><strong>Telefon:</strong> {request.userPhone}</p>}
+            {request.requestingUser && <p className="card-text"><strong>Podnositelj:</strong> {request.requestingUser}</p>}
+            {request.phoneNum && <p className="card-text"><strong>Telefon:</strong> {request.phoneNum}</p>}
 
             <div className="border-top pt-3 mt-3">
               <strong>Opis:</strong>
@@ -131,30 +116,11 @@ function RequestDetailsPage() {
               </div>
             )}
 
-            {request.status === "PENDING" && (
-              <>
-              <button className="btn btn-danger mt-4 me-2" onClick={() => rejectRequest()} disabled={action !==null}>
-                {action === "rejecting" ? "Odbijanje..." : "Odbij zahtjev"}
+            {(request.accepted === false && request.active === true) && (
+              <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={accepting}>
+                {accepting ? "Prihvaćanje..." : "Prihvati zahtjev"}
               </button>
-              <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={action!==null}>
-                {action === "accepting" ? "Prihvaćanje..." : "Prihvati zahtjev"}
-              </button>
-              </>
-              
             )}
-
-
-            {request.status === "ACCEPTED" && (
-              <>
-              <button className="btn btn-success mt-4" onClick={() => rejectRequest()} disabled={action!==null}>
-                {action === "rejecting" ? "Arhiviranje..." : "Završi zahtjev"}
-              </button>
-
-              </>
-              
-            )}
-
-
           </div>
         </div>
       </div>

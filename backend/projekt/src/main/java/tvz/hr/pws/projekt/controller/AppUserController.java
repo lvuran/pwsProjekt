@@ -43,7 +43,7 @@ public class AppUserController {
 
     @PostMapping("/register/humanitarian")
     public ResponseEntity<Boolean> registerHumanitarian(@RequestBody RegistrationDTO dto) {
-        return ResponseEntity.ok(userService.humanitarianRegister(dto.getUser(), dto.getPassword()));
+        return ResponseEntity.ok(userService.humanitarianRegister(dto.getUser(), dto.getPassword(), dto.getHelpTypes()));
     }
 
     //DODATI ROLE ADMIN LOGIN

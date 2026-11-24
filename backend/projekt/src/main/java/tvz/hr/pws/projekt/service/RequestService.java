@@ -10,7 +10,7 @@ import java.util.List;
 public interface RequestService {
 
 
-    Boolean createRequest(RequestDTO requestDTO);
+    Boolean createRequest(RequestDTO requestDTO, String name);
     RequestDTO fetchRequestById(Long requestId);
     Boolean updateRequest(RequestDTO requestDTO);
     Boolean deleteRequest(Long id);

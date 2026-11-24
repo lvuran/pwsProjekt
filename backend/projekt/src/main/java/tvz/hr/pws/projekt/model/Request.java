@@ -47,15 +47,15 @@ public class Request {
     private String address;
 
     @Column
-    private Long x;
+    private Double x;
 
     @Column
-    private Long y;
+    private Double y;
 
     @Column
     private Boolean accepted;
 
-    public Request(Long id, AppUser user, Humanitarian humanitarian, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Long x, Long y, Boolean accepted) {
+    public Request(Long id, AppUser user, Humanitarian humanitarian, HelpType helpType, String title, String description, LocalDateTime posted, Boolean active, String place, String address, Double x, Double y, Boolean accepted) {
         this.id = id;
         this.user = user;
         this.humanitarian = humanitarian;
@@ -148,19 +148,19 @@ public class Request {
         this.address = address;
     }
 
-    public Long getX() {
+    public Double getX() {
         return x;
     }
 
-    public void setX(Long x) {
+    public void setX(Double x) {
         this.x = x;
     }
 
-    public Long getY() {
+    public Double getY() {
         return y;
     }
 
-    public void setY(Long y) {
+    public void setY(Double y) {
         this.y = y;
     }
 
