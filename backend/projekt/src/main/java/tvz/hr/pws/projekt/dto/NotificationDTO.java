@@ -4,13 +4,13 @@ import tvz.hr.pws.projekt.model.enumereation.Type;
 
 public class NotificationDTO {
 
-    private Long id;
-    private String title;
-    private String description;
+    private Long id;//
+    private String title;//
+    private String description;//
     private Long userId;
     private String userName;
     private String imagePath;
-    private Type type;
+    private Type type;//
     private String category;
 
     public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category) {

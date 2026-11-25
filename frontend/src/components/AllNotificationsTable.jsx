@@ -32,7 +32,7 @@ const AllNotificationsTable = ({ data }) => {
                     <img src={n.imagePath} alt="" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
                   )}
                   <h2>{n.title}</h2>
-                  <p>Tip: {n.type}</p>
+                  <p>Kategorija: {n.category}</p>
                   <p>{preview}</p>
                 </div>
 

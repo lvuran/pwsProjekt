@@ -12,6 +12,7 @@ import tvz.hr.pws.projekt.model.NotificationCategory;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -24,8 +25,8 @@ public class NotificationController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Boolean> register(@RequestBody NotificationDTO notificationDTO) {
-        return ResponseEntity.ok(notificationService.createNotification(notificationDTO));
+    public ResponseEntity<Boolean> create(@RequestBody NotificationDTO notificationDTO, Principal principal) {
+        return ResponseEntity.ok(notificationService.createNotification(notificationDTO, principal.getName()));
     }
 
     @GetMapping("/{id}")
@@ -59,8 +60,8 @@ public class NotificationController {
     }
 
     @GetMapping("/user")
-    public ResponseEntity<List<NotificationDTO>> getNotificationByUser () {
-        return ResponseEntity.ok(notificationService.getAllNotificationsByUser());
+    public ResponseEntity<List<NotificationDTO>> getNotificationByUser (Principal principal) {
+        return ResponseEntity.ok(notificationService.getAllNotificationsByUser(principal.getName()));
     }
 
     @GetMapping("/category")
@@ -68,13 +69,13 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getCategories());
     }
 
-    @PostMapping("/category/create")
-    public ResponseEntity<Boolean> saveCategory(@RequestBody String category) {
+    @PostMapping("/category/create/{name}")
+    public ResponseEntity<Boolean> saveCategory(@PathVariable("name") String category) {
         return ResponseEntity.ok(notificationService.saveCategory(category));
     }
 
-    @PostMapping("/category/delete")
-    public ResponseEntity<Boolean> deleteCategory(@RequestBody String category) {
+    @DeleteMapping("/category/delete/{name}")
+    public ResponseEntity<Boolean> deleteCategory(@PathVariable("name") String category) {
         return ResponseEntity.ok(notificationService.deleteCategory(category));
     }
 

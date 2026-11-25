@@ -39,14 +39,18 @@ function EditorHomePage() {
       setTypeError("Unesite naziv tipa.");
       return;
     }
-    if (types.some((t) => t.toLowerCase() === name.toLowerCase())) {
+    if (types.some((t) => t.name.toLowerCase() === name.toLowerCase())) {
       setTypeError("Taj tip već postoji.");
       return;
     }
 
     try {
-      await axios.post("http://localhost:8081/notification/category/create", { name: name }, { withCredentials: true });
-      setTypes([...types, name]);
+      const res = await axios.post(`http://localhost:8081/notification/category/create/${encodeURIComponent(name)}`, {}, { withCredentials: true });
+    console.log(name);
+      const updatedTypes = await axios.get("http://localhost:8081/notification/category",{ withCredentials: true }
+      );
+
+      setTypes(updatedTypes.data);
       setNewType("");
     } catch (err) {
       console.error("Greška kod dodavanja tipa: ", err);
@@ -63,11 +67,11 @@ function EditorHomePage() {
 
     setError("");
     try {
-      await axios.delete("http://localhost:8081/notification/category/delete", {
-        params: { name: name },
-        withCredentials: true,
-      });
-      setTypes(types.filter((t) => t !== name));
+      await axios.delete(`http://localhost:8081/notification/category/delete/${encodeURIComponent(name)}`, 
+        {},
+        {withCredentials: true}
+      );
+      setTypes(types.filter((t) => t.name !== name));
     } catch (err) {
       console.error("Greška kod brisanja tipa: ", err);
       if (err.response && err.response.status === 409) {
