@@ -50,10 +50,6 @@
     text-decoration: none;
 }
 
-.post-title a:hover {
-    text-decoration: underline;
-}
-
 .post-preview {
     margin: 0 0 12px;
     color: #444;

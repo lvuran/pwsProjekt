@@ -5,6 +5,7 @@ import DOMPurify from 'dompurify'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import Header from '../header/Header'
 import './PostPage.css'
+import { types } from "../utils/types"
 
 
 function PostPage() {
@@ -33,16 +34,21 @@ function PostPage() {
       <Header />
 
 
-      <div className="container mt-4 mb-4">
-        <Link to="/homePage">Back</Link>
-        <h2 className="mt-3">{post.place}</h2>
-        <p className="text-muted">{post.type}</p>
-
-        <div
-          className="post-content"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.description) }}
-        />
+      <div className="container tekst">
+        <Link to="/homePage" className='back-link'>← Povratak</Link>
+        <br></br>
+        <br></br>
+        <div className='post'>
+          <h5 className="post-type">{types.find(t => t.value === post.type)?.label ?? c}</h5>
+          <p className="naslov">{post.address}, {post.place}</p>
+    
+          <div
+            className="post-content"
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.description) }}
+          />
+        </div>
       </div>
+        
     </>
   )
 }
