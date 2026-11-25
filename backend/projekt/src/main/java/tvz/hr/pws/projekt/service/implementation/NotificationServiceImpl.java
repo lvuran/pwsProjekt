@@ -36,11 +36,11 @@ public class NotificationServiceImpl implements NotificationService {
 
 
     @Override
-    public Boolean createNotification(NotificationDTO notificationDTO) {
+    public Boolean createNotification(NotificationDTO notificationDTO, String name) {
         Notification notification = new Notification();
         notification.setTitle(notificationDTO.getTitle());
         notification.setDescription(notificationDTO.getDescription());
-        Optional<AppUser> user = userRepository.findById(notificationDTO.getUserId());
+        Optional<AppUser> user = userRepository.findByUsername(name);
         user.ifPresent(notification::setUser);
         notification.setPosted(LocalDateTime.now());
         notification.setActive(true);
@@ -78,10 +78,10 @@ public class NotificationServiceImpl implements NotificationService {
         try {
             Notification notification1 = notificationRepository.findById(notification.getId()).orElseThrow(()-> new RuntimeException("Obavijest nije pronađena"));
             notification1.setPosted(LocalDateTime.now());
-            notification1.setDescription(notification.getDescription());
-            notification1.setTitle(notification.getTitle());
-            AppUser user = userRepository.getReferenceById(notification.getUserId());
-            notification1.setUser(user);
+            if (notification.getDescription()!=null){
+            notification1.setDescription(notification.getDescription());}
+            if (notification.getTitle()!= null) {
+            notification1.setTitle(notification.getTitle());}
             notificationRepository.save(notification1);
             return Boolean.TRUE;
         } catch (Exception e){
@@ -132,10 +132,10 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public List<NotificationDTO> getAllNotificationsByUser() {
+    public List<NotificationDTO> getAllNotificationsByUser(String username) {
         try {
-            AppUser user = userService.loadCurrentUser();
-            List<Notification> notifications = notificationRepository.findByUserId(user.getId());
+            Optional<AppUser> user = userRepository.findByUsername(username);
+            List<Notification> notifications = notificationRepository.findByUserId(user.get().getId());
             return mapDtos(notifications);
         } catch (Exception e) {
             logsService.save("ERROR",

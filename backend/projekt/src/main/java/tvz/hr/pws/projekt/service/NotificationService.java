@@ -8,13 +8,13 @@ import java.util.List;
 
 public interface NotificationService {
 
-    Boolean createNotification(NotificationDTO notificationDTO);
+    Boolean createNotification(NotificationDTO notificationDTO, String name);
     NotificationDTO fetchNotificationById(Long notificationId);
     Boolean updateNotification(NotificationDTO notification);
     Boolean deleteNotification(Long id);
     List<NotificationDTO> getAllNotifications();
     Boolean deactivateNotification(Long id);
-    List<NotificationDTO> getAllNotificationsByUser();
+    List<NotificationDTO> getAllNotificationsByUser(String name);
     List<NotificationCategory> getCategories();
     Boolean saveCategory(String name);
     Boolean deleteCategory(String name);

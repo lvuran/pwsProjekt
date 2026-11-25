@@ -10,10 +10,10 @@ const NotificationTypesTable = ({ data, onDelete }) => {
         </thead>
         <tbody>
           {data.map((t) => (
-            <tr key={t}>
-              <td>{t}</td>
+            <tr key={t.id}>
+              <td>{t.name}</td>
               <td className="text-end">
-                <button className="btn btn-sm btn-danger" onClick={() => onDelete(t)}>
+                <button className="btn btn-sm btn-danger" onClick={() => onDelete(t.name)}>
                   Obriši
                 </button>
               </td>

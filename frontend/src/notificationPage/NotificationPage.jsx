@@ -83,10 +83,10 @@ function NotificationPage() {
   const typeValid = type !== "";
   const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img");
   const titleValid = title.trim() !== "";
-  const imagePathValid = imagePath.trim() !== "";
+  const imagePathValid = isEdit || imagePath.trim() !== "";
 
   const isFormValid = () => {
-    return typeValid && descriptionValid && titleValid && imagePathValid;
+    return typeValid && descriptionValid && titleValid ;
   };
 
   // statusToSave is "ACTIVE", "DRAFT" or "INACTIVE"
@@ -101,20 +101,21 @@ function NotificationPage() {
     // id, userId and userName are NOT sent: the backend handles them
     const notificationDTO = {
       id: id,
-      type: type,
+      category: type,
       title: title.trim(),
       description: description,
-      imagePath: imagePath.trim(),
+     // imagePath: imagePath.trim(),
     };
 
     try {
       console.log(notificationDTO);
       if (isEdit) {
-        await axios.put(`http://localhost:8081/notification/update`, notificationDTO, { withCredentials: true }); //update obavijesti
+        console.log("molim");
+        await axios.patch(`http://localhost:8081/notification/update`, notificationDTO, { withCredentials: true }); //update obavijesti
       } else {
         await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
       }
-      navigate("/notifications/my");
+      navigate("/notifications");
     } catch (e) {
       console.error("Greška u spremanju obavijesti: ", e);
       setError("Obavijest nije spremljena. Pokušajte ponovno.");
