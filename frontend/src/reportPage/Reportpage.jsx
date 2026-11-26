@@ -246,41 +246,14 @@ function ReportPage() {
               {submitted && !addressValid && <div className="invalid-feedback">Adresa je obavezna.</div>}
             </div>
 
-            {isEdit ? (
-              <>
-                <div className="mb-3">
-                  <label htmlFor="status" className="form-label">Status</label>
-                  <select
-                    id="status"
-                    className="form-select"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                  >
-                    <option value="ACTIVE">Aktivna</option>
-                    <option value="INACTIVE">Neaktivna</option>
-                    <option value="DRAFT">Skica</option>
-                  </select>
-                </div>
-                <button className="btn btn-primary me-2" onClick={() => saveReport(status)}>
-                  Spremi izmjene
-                </button>
-                <button className="btn btn-secondary" onClick={() => navigate("/profile")}>
-                  Odustani
-                </button>
-              </>
-            ) : (
-              <>
-              <div className="text-center">
+
+
+            
+            <div className="text-center">
                 <button className="pagigumb me-2" onClick={() => saveReport("ACTIVE")}>
                   Objavi
                 </button>
               </div>
-                
-                {/*<button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
-                  Spremi kao skicu
-                </button>*/}
-              </>
-            )}
 
           </div>
         </div>
