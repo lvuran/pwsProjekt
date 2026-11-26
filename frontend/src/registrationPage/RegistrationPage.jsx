@@ -94,7 +94,7 @@ function RegistrationPage() {
 
                 <form className="row g-3" onSubmit={Register} noValidate>
 
-                    <div className="row h-100 justify-content-center align-items-center">
+                    <div className="row h-100 justify-content-center align-items-center text-center">
                         <h2 className="mb-4">Registracija</h2>
                     </div>
 
@@ -206,7 +206,7 @@ function RegistrationPage() {
                         </div>
                     </div>
 
-                    <div className="row h-100 justify-content-center align-items-center">
+                    <div className="row h-100 justify-content-center align-items-center mb-2">
                         <div className="col-md-6">
                             <label htmlFor="password2" className="form-label">Ponovite lozinku:</label>
                             <input
@@ -220,14 +220,14 @@ function RegistrationPage() {
                         </div>
                     </div>
 
-                    <div className="col-12 mb-4">
-                        <button type="submit" className="btn btn-primary px-4 mb-4">
+                    <div className="col-12 text-center">
+                        <button type="submit" className="btn btn-primary px-4 mb-2">
                             Registracija
                         </button>
                     </div>
                 </form>
 
-                <div className="row h-100 justify-content-center align-items-center">
+                <div className="row h-100 justify-content-center align-items-center text-center mb-4">
                     <p>Imate profil? <Link to="/loginPage">Prijava</Link></p>
                 </div>
 

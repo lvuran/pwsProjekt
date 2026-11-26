@@ -173,7 +173,7 @@ function ReportPage() {
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <h2 className="mb-4">{isEdit ? "Uredi prijavu" : "Nova prijava"}</h2>
+        <h2 className="mb-4" style={{marginTop: "50px"}}>{isEdit ? "Uredi prijavu" : "Nova prijava"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
 
@@ -246,38 +246,14 @@ function ReportPage() {
               {submitted && !addressValid && <div className="invalid-feedback">Adresa je obavezna.</div>}
             </div>
 
-            {isEdit ? (
-              <>
-                <div className="mb-3">
-                  <label htmlFor="status" className="form-label">Status</label>
-                  <select
-                    id="status"
-                    className="form-select"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                  >
-                    <option value="ACTIVE">Aktivna</option>
-                    <option value="INACTIVE">Neaktivna</option>
-                    <option value="DRAFT">Skica</option>
-                  </select>
-                </div>
-                <button className="btn btn-primary me-2" onClick={() => saveReport(status)}>
-                  Spremi izmjene
-                </button>
-                <button className="btn btn-secondary" onClick={() => navigate("/profile")}>
-                  Odustani
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="btn btn-primary me-2" onClick={() => saveReport("ACTIVE")}>
+
+
+            
+            <div className="text-center">
+                <button className="pagigumb me-2" onClick={() => saveReport("ACTIVE")}>
                   Objavi
                 </button>
-                {/*<button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
-                  Spremi kao skicu
-                </button>*/}
-              </>
-            )}
+              </div>
 
           </div>
         </div>

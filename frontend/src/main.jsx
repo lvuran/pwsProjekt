@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import 'bootstrap/dist/css/bootstrap.css';
 import './index.css'
 import App from './App.jsx'
-import 'bootstrap/dist/css/bootstrap.css';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom'
 import HomePage from './homePage/HomePage.jsx';
 import LoginPage from './loginPage/LoginPage.jsx';
@@ -25,6 +25,8 @@ import AllNotificationsPage from './allNotificationsPage/AllNotificationsPage.js
 import EditorHomePage from './editorHomePage/EditorHomePage.jsx';
 import OrganizationHomePage from './organizationHomePage/OrganizationHomePage.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import EditorTypeControlPage from './editorTypeControlPage/EditorTypeControlPage.jsx';
+import AdminHomePage from './adminHomePage/AdminHomePage.jsx'
 
 
 const router= createBrowserRouter([
@@ -33,13 +35,13 @@ const router= createBrowserRouter([
   {path:'/loginPage', element:<LoginPage />},
   {path:'/userRegistrationPage', element:<RegistrationPage />},
   {path:'/humanitarianRegistrationPage', element:<HumanitarianRegistrationPage />},
-  {path:'/chooseRolePage', element:<ChooseRolePage />},
+  {path:'/chooseRole', element:<ChooseRolePage />},
   {path:'/profilePage', element:<ProfilePage />},
   {path:'/reportPage', element:<ReportPage />},
   {path:'/reportPage/:id/edit', element:<ReportPage />},
   {path:'/posts/:id', element:<PostPage />},
   {path:'/userCreation', element:<UserCreation />},
-  {path:'/logsPage', element:<LogsPage />},
+  {path:'/logs', element:<LogsPage />},
   {path:'/notificationPage', element:<NotificationPage />},
   {path:'/myNotificationPage', element:<UserNotificationPage />},
   {path:'/notificationPage/:id/edit', element:<NotificationPage />},
@@ -50,7 +52,9 @@ const router= createBrowserRouter([
   {path:'/requests/accepted', element:<AcceptedRequestsPage />},
   {path:'/notifications', element:<AllNotificationsPage />},
   {path:'/homePage/editor', element:<EditorHomePage />},
-  {path:'/homePage/organization', element:<OrganizationHomePage />}
+  {path:'/homePage/organization', element:<OrganizationHomePage />},
+  {path:'/editor/typeControl', element:<EditorTypeControlPage />},
+  {path:'/homePage/admin', element:<AdminHomePage />},
 ]);
 
 createRoot(document.getElementById('root')).render(

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import AllNotificationsTable from "../components/AllNotificationsTable";
+import './AllNotificationsPage.css'
 
 function AllNotificationsPage() {
   const navigate = useNavigate();

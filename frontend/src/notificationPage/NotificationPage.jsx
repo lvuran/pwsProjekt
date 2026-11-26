@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../utils/html";
+
 
 function NotificationPage() {
   const navigate = useNavigate();
@@ -135,7 +136,12 @@ function NotificationPage() {
   return (
     <>
       <Header></Header>
+      
       <div className="container mt-4 mb-4">
+        <Link to="/homePage/editor" className='back-link'>← Povratak</Link>
+        <br></br>
+        <br></br>
+
         <h2 className="mb-4">{isEdit ? "Uredi obavijest" : "Nova obavijest"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
@@ -149,8 +155,8 @@ function NotificationPage() {
             onChange={(e) => setType(e.target.value)}
           >
             <option value="">Odaberi tip...</option>
-            {types.map((t) => (
-              <option key={t.name} value={t.name}>{t.name}</option>
+            {types.map((p) => (
+              <option key={p.name} value={p.name}>{p.name}</option>
             ))}
           </select>
           {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip obavijesti.</div>}
@@ -203,21 +209,29 @@ function NotificationPage() {
                 <option value="DRAFT">Skica</option>
               </select>
             </div>
-            <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
+
+
+            <div className="text-center">
+              <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
               Spremi izmjene
             </button>
             <button className="btn btn-secondary mb-2" onClick={() => navigate("/notifications/my")}>
               Odustani
             </button>
+            </div>
+            
           </>
         ) : (
           <>
-            <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveNotification("DRAFT")}>
+            <div className="text-center">
+              <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveNotification("DRAFT")}>
               Spremi kao skicu
             </button>
             <button className="btn btn-primary mb-2 me-3 mt-2" onClick={() => saveNotification("ACTIVE")}>
               Objavi
             </button>
+            </div>
+            
           </>
         )}
       </div>

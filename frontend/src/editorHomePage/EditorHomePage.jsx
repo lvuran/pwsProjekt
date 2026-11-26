@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import NotificationTypesTable from "../components/NotificationTypesTable";
+import UserNotificationsPage from "../userNotificationsTable/UserNotificationsTable";
 
 function EditorHomePage() {
   const navigate = useNavigate();
@@ -84,8 +85,10 @@ function EditorHomePage() {
 
   return (
     <>
-      <Header></Header>
-      <div className="container mt-4 mb-4">
+
+      <UserNotificationsPage />
+      
+      {/*<div className="container mt-4 mb-4">
         <h2 className="mb-4">Urednik</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
@@ -125,7 +128,7 @@ function EditorHomePage() {
         <button className="btn btn-primary me-3 mb-2" onClick={() => navigate("/notificationPage")}>
           Nova obavijest
         </button>
-      </div>
+      </div>*/}
     </>
   );
 }

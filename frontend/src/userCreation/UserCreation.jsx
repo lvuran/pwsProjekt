@@ -3,6 +3,7 @@ import Header from '../header/Header'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import './UserCreation.css'
 
 function UserCreation() {
     const navigate = useNavigate()
@@ -106,7 +107,7 @@ function UserCreation() {
 
                 <form className="row g-3" onSubmit={createUser} noValidate>
 
-                    <div className="row h-100 justify-content-center align-items-center">
+                    <div className="row h-100 justify-content-center align-items-center text-center">
                         <h2 className="mb-4">Stvori korisnika</h2>
                     </div>
 
@@ -120,7 +121,6 @@ function UserCreation() {
                                 onChange={(e) => setRole(e.target.value)}
                             >
                                 <option value=""></option>
-                                <option value="ROLE_HUMANITARIAN">Humanitarna organizacija</option>
                                 <option value="ROLE_EDITOR">Urednik</option>
                                 <option value="ROLE_ADMIN">Administrator</option>
                                 <option value="ROLE_USER">Korisnik</option>
@@ -251,8 +251,8 @@ function UserCreation() {
                         </div>
                     </div>
 
-                    <div className="col-12 mb-4">
-                        <button type="submit" className="btn btn-primary px-4 mb-4">
+                    <div className="col-12 mb-4 text-center">
+                        <button type="submit" className="pagigumb">
                             Stvori korisnika
                         </button>
                     </div>

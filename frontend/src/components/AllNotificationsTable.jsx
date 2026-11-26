@@ -10,7 +10,7 @@ const STATUS_LABELS = {
 
 const AllNotificationsTable = ({ data }) => {
   return (
-    <div className="table-responsive">
+    <div className="table-responsive" style={{marginTop: "60px"}}>
       <table className="table table-striped table-hover align-middle">
         <thead>
           <tr>

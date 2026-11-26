@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import DOMPurify from "dompurify";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "leaflet/dist/leaflet.css";
@@ -33,7 +33,8 @@ function RequestDetailsPage() {
 
   const [request, setRequest] = useState(null);
   const [error, setError] = useState("");
-  const [accepting, setAccepting] = useState(false);
+  // which action is running: null, "accept", "reject" or "deactivate"
+  const [busyAction, setBusyAction] = useState(null);
 
   useEffect(() => {
     const fetchRequest = async () => {
@@ -48,18 +49,44 @@ function RequestDetailsPage() {
     fetchRequest();
   }, [id]);
 
-  const acceptRequest = async () => {
-    setAccepting(true);
+  // runs one of the three actions, then goes back to the organization home page
+  const runAction = async (action, call, errorMessage) => {
+    setBusyAction(action);
     setError("");
     try {
-      await axios.patch(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true });  // prihvaćanje zahtjeva
-      navigate("/requests/accepted");
+      await call();
+      navigate("/homePage/organization");
     } catch (e) {
-      console.error("Greška kod prihvaćanja: ", e);
-      setError("Zahtjev nije prihvaćen. Pokušajte ponovno.");
+      console.error(`Greška (${action}): `, e);
+      setError(errorMessage);
     } finally {
-      setAccepting(false);
+      setBusyAction(null);
     }
+  };
+
+  const acceptRequest = () =>
+    runAction(
+      "accept",
+      () => axios.patch(`http://localhost:8081/humanitarian/accept/${id}`, {}, { withCredentials: true }),  // prihvaćanje zahtjeva
+      "Zahtjev nije prihvaćen. Pokušajte ponovno."
+    );
+
+  const rejectRequest = () => {
+    if (!window.confirm("Jeste li sigurni da želite odbiti zahtjev?")) return;
+    runAction(
+      "reject",
+      () => axios.patch(`http://localhost:8081/humanitarian/status/reject/${id}`, {}, { withCredentials: true }),  // odbijanje zahtjeva
+      "Zahtjev nije odbijen. Pokušajte ponovno."
+    );
+  };
+
+  const deactivateRequest = () => {
+    if (!window.confirm("Jeste li sigurni da želite deaktivirati zahtjev?")) return;
+    runAction(
+      "deactivate",
+      () => axios.patch(`http://localhost:8081/notification/deactivate/${id}`, {}, { withCredentials: true }),  // deaktivacija
+      "Zahtjev nije deaktiviran. Pokušajte ponovno."
+    );
   };
 
   if (!request) {
@@ -74,12 +101,18 @@ function RequestDetailsPage() {
   }
 
   const hasLocation = request.x != null && request.y != null;
+  const busy = busyAction !== null;
+
+  // pending request: accept and reject are shown together
+  const canAcceptOrReject = request.accepted === false && request.active === true;
+  // already accepted and still active: can be deactivated
+  const canDeactivate = request.accepted === true && request.active === true;
 
   return (
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <button className="btn btn-link ps-0 mb-2" onClick={() => navigate(-1)}>← Natrag</button>
+        <Link className="back-link" onClick={() => navigate(-1)}>← Natrag</Link>
         <h2 className="mb-3">{request.title}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
@@ -116,10 +149,23 @@ function RequestDetailsPage() {
               </div>
             )}
 
-            {(request.accepted === false && request.active === true) && (
-              <button className="btn btn-success mt-4" onClick={() => acceptRequest()} disabled={accepting}>
-                {accepting ? "Prihvaćanje..." : "Prihvati zahtjev"}
-              </button>
+            {canAcceptOrReject && (
+              <div className="mt-4 text-center">
+                <button className="pagigumb me-2 mb-1" onClick={acceptRequest} disabled={busy}>
+                  {busyAction === "accept" ? "Prihvaćanje..." : "Prihvati zahtjev"}
+                </button>
+                <button className="pagigumb me-2 mb-1" onClick={rejectRequest} disabled={busy}>
+                  {busyAction === "reject" ? "Odbijanje..." : "Odbij zahtjev"}
+                </button>
+              </div>
+            )}
+
+            {canDeactivate && (
+              <div className="col-md-12 mt-4 text-center">
+                <button className="pagigumb" onClick={deactivateRequest} disabled={busy}>
+                  {busyAction === "deactivate" ? "Deaktiviranje..." : "Deaktiviraj zahtjev"}
+                </button>
+              </div>
             )}
           </div>
         </div>

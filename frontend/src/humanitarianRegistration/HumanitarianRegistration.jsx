@@ -6,24 +6,24 @@ import axios from "axios";
 
 const ROLE = "ROLE_HUMANITARIAN";
 
+// must match the names of the HelpType enum on the backend
+const HELP_TYPES = ["ZDRAVSTVENA", "SMJEŠTAJ", "NAMIRNICE"];
+
 function HumanitarianRegistrationPage() {
     const navigate = useNavigate();
 
     const [name, setName] = useState("");
-    const [surname, setSurname] = useState("");
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
     const [address, setAddress] = useState("");
-    const [birthdate, setBirthdate] = useState("");
     const [phoneNum, setPhoneNum] = useState("");
     const [password, setPassword] = useState("");
     const [password2, setPassword2] = useState("");
-    const [helpTypes, setHelp] = useState([]);
+    const [helpTypes, setHelpTypes] = useState([]);
 
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [usernameTaken, setUsernameTaken] = useState(false);
-
 
     const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
     const passwordValid = password.length >= 8;
@@ -31,7 +31,6 @@ function HumanitarianRegistrationPage() {
 
     const isFormValid = () => {
         return name.trim() !== "" &&
-            surname.trim() !== "" &&
             emailValid &&
             username.trim() !== "" &&
             !usernameTaken &&
@@ -43,28 +42,37 @@ function HumanitarianRegistrationPage() {
             helpTypes.length > 0;
     };
 
+    const toggleHelpType = (help, checked) => {
+        if (checked) {
+            setHelpTypes([...helpTypes, help]);
+        } else {
+            setHelpTypes(helpTypes.filter((h) => h !== help));
+        }
+    };
+
     const Register = async (e) => {
         e.preventDefault();
         setSubmitted(true);
         setError("");
-        console.log(emailValid);
+
         if (!isFormValid()) {
             return;
         }
 
         const appUserDTO = {
-            name: name.trim(),
-            surname: surname.trim(),
-            email: email.trim(),
             username: username.trim(),
             role: ROLE,
+            name: name.trim(),
+            email: email.trim(),
             address: address.trim(),
-            birthdate: birthdate,          // "yyyy-MM-dd"
             phoneNum: phoneNum.trim(),
         };
+
         const passwordDTO = {
             password: password,
         };
+
+        // matches RegistrationDTO: user, password, helpTypes
         const registrationDTO = {
             user: appUserDTO,
             password: passwordDTO,
@@ -72,9 +80,7 @@ function HumanitarianRegistrationPage() {
         };
 
         try {
-            console.log(registrationDTO);
-            const response = await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO);  //registracija sa registerDTO (novi DTO koji sadrži userDTO i passwordDTO)
-            console.log(response);
+            await axios.post("http://localhost:8081/user/register/humanitarian", registrationDTO);
             navigate("/loginPage");
         } catch (err) {
             console.error("Greška kod registracije: ", err);
@@ -101,27 +107,14 @@ function HumanitarianRegistrationPage() {
 
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
-                            <label htmlFor="name" className="form-label">Ime:</label>
+                            <label htmlFor="name" className="form-label">Naziv organizacije:</label>
                             <input
                                 type="text"
                                 className={`form-control ${submitted ? (name.trim() === "" ? "is-invalid" : "is-valid") : ""}`}
                                 id="name"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)} />
-                            {submitted && name.trim() === "" && <div className="invalid-feedback">Ime je obavezno.</div>}
-                        </div>
-                    </div>
-
-                    <div className="row h-100 justify-content-center align-items-center">
-                        <div className="col-md-6">
-                            <label htmlFor="surname" className="form-label">Prezime:</label>
-                            <input
-                                type="text"
-                                className={`form-control ${submitted ? (surname.trim() === "" ? "is-invalid" : "is-valid") : ""}`}
-                                id="surname"
-                                value={surname}
-                                onChange={(e) => setSurname(e.target.value)} />
-                            {submitted && surname.trim() === "" && <div className="invalid-feedback">Prezime je obavezno.</div>}
+                            {submitted && name.trim() === "" && <div className="invalid-feedback">Naziv je obavezan.</div>}
                         </div>
                     </div>
 
@@ -166,8 +159,6 @@ function HumanitarianRegistrationPage() {
                         </div>
                     </div>
 
-
-
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
                             <label htmlFor="phoneNum" className="form-label">Broj telefona:</label>
@@ -208,60 +199,44 @@ function HumanitarianRegistrationPage() {
                             {submitted && password2 !== "" && !passwordsMatch && <div className="invalid-feedback">Lozinke se ne podudaraju.</div>}
                         </div>
                     </div>
-                  <div className="col-12">
-  <p className="fw-bold">Pomoć koju nudim:</p>
 
-  <div className="row">
-    {[
-      "ZDRAVSTVENA",
-      "SMJEŠTAJ",
-      "NAMIRNICE"
-    ].map((help, index) => (
-      <div className="col-md-4" key={index}>
-        <div className="form-check">
-          <input
-            className="form-check-input"
-            type="checkbox"
-            value={help}
-            id={`help${index}`}
-            checked={helpTypes.includes(help)}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setHelp([...helpTypes, help]);
-              } else {
-                setHelp(
-                  helpTypes.filter((s) => s !== help)
-                );
-              }
-            }}
-          />
+                    <div className="col-12">
+                        <div className="row justify-content-center align-items-center">
+                            <div className="text-center">
+                                <p className="fw-bold">Pomoć koju nudim:</p>
+                                {HELP_TYPES.map((help, index) => (
+                                    <div className="form-check form-check-inline" key={help}>
+                                        <input
+                                            className={`form-check-input ${submitted && helpTypes.length === 0 ? "is-invalid" : ""}`}
+                                            type="checkbox"
+                                            value={help}
+                                            id={`help${index}`}
+                                            checked={helpTypes.includes(help)}
+                                            onChange={(e) => toggleHelpType(help, e.target.checked)}
+                                        />
+                                        <label className="form-check-label" htmlFor={`help${index}`}>
+                                            {help.charAt(0) + help.slice(1).toLowerCase()}
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
 
-          <label
-            className="form-check-label"
-            htmlFor={`help${index}`}
-          >
-            {help.charAt(0) + help.slice(1).toLowerCase()}
-          </label>
-        </div>
-      </div>
-    ))}
-  </div>
+                        {submitted && helpTypes.length === 0 && (
+                            <div className="text-danger text-center mt-1">
+                                Odaberite barem jednu vrstu pomoći.
+                            </div>
+                        )}
+                    </div>
 
-  {helpTypes.length === 0 && (
-    <div className="text-danger mt-1">
-      Odaberite barem jednu vrstu pomoći.
-    </div>
-  )}
-</div>
-
-                    <div className="col-12 mb-4">
+                    <div className="col-12 mb-4 text-center">
                         <button type="submit" className="btn btn-primary px-4 mb-4">
                             Registracija
                         </button>
                     </div>
                 </form>
 
-                <div className="row h-100 justify-content-center align-items-center">
+                <div className="row h-100 justify-content-center align-items-center text-center">
                     <p>Imate profil? <Link to="/loginPage">Prijava</Link></p>
                 </div>
 
