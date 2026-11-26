@@ -14,14 +14,14 @@ function ChooseRole(){
 
             <div className="d-flex justify-content-center gap-3 mb-4">
                 <button
-                    className='btn d-flex align-items-center gap-2'
+                    className='pagigumb gap-2'
                     onClick={() => navigate('/userRegistrationPage')}
                 >
                 Korisnik
                 </button>
 
                 <button
-                    className='btn d-flex align-items-center gap-2'
+                    className='pagigumb gap-2'
                     onClick={() => navigate('/humanitarianRegistrationPage')}
                 >
                 Humanitarna organizacija

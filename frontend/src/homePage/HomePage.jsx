@@ -102,7 +102,7 @@ function HomePage(){
 
                     <div className="col-md-3 mb-3">
                         <select value={category} onChange={e =>{setCategory(e.target.value); setPage(1)}}>
-                            <option value="all" className="Filter">All categories</option>
+                            <option value="all" className="Filter">Sve kategorije</option>
                             {categories.map(c => (
                                 <option key={c} value={c}>{types.find(t => t.value === c)?.label ?? c}</option>
                             ))}

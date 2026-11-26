@@ -155,8 +155,8 @@ function NotificationPage() {
             onChange={(e) => setType(e.target.value)}
           >
             <option value="">Odaberi tip...</option>
-            {types.map((t) => (
-              <option key={t.name} value={t.name}>{t.name}</option>
+            {types.map((p) => (
+              <option key={p.name} value={p.name}>{p.name}</option>
             ))}
           </select>
           {submitted && !typeValid && <div className="invalid-feedback">Odaberite tip obavijesti.</div>}
@@ -209,21 +209,29 @@ function NotificationPage() {
                 <option value="DRAFT">Skica</option>
               </select>
             </div>
-            <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
+
+
+            <div className="text-center">
+              <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
               Spremi izmjene
             </button>
             <button className="btn btn-secondary mb-2" onClick={() => navigate("/notifications/my")}>
               Odustani
             </button>
+            </div>
+            
           </>
         ) : (
           <>
-            <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveNotification("DRAFT")}>
+            <div className="text-center">
+              <button className="btn btn-secondary mb-2 me-3 mt-2" onClick={() => saveNotification("DRAFT")}>
               Spremi kao skicu
             </button>
             <button className="btn btn-primary mb-2 me-3 mt-2" onClick={() => saveNotification("ACTIVE")}>
               Objavi
             </button>
+            </div>
+            
           </>
         )}
       </div>

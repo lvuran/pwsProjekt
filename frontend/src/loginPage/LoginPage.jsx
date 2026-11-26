@@ -6,6 +6,7 @@ import RichTextEditor from '../components/RichTextEditor';
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import './LoginPage.css'
 
 function LoginPage(){
 
@@ -78,7 +79,7 @@ function LoginPage(){
       <form className="row g-3" onSubmit={Login}>
       
         <div className="row h-100 justify-content-center align-items-center">
-            <h2 className="mb-4">Prijava</h2>
+            <h2 className="mb-4 text-center">Prijava</h2>
             <div className="col-md-6">
             <label htmlFor="username" className="form-label">Korisničko ime</label>
             <input
@@ -94,7 +95,7 @@ function LoginPage(){
 
 
         
-        <div className="row h-100 justify-content-center align-items-center">
+        <div className="row mb-2 h-100 justify-content-center align-items-center">
             <div className="col-md-6">
             <label htmlFor="password" className="form-label">Lozinka</label>
             <input
@@ -108,17 +109,16 @@ function LoginPage(){
         </div>
 
 
-
        
-        <div className="col-12 mb-4">
-          <button type="submit" className="btn btn-primary px-4 mb-4">
+        <div className="col-md-12 text-center mb-2">
+          <button type="submit" className="pagigumb">
             Prijava
           </button>
         </div>
       </form>
 
-      <div className="row h-100 justify-content-center align-items-center">
-        <p>Nemate profil? <Link to="/userRegistrationPage">Registracija</Link></p>
+      <div className="row h-100 justify-content-center align-items-center text-center">
+        <p>Nemate profil? <Link to="/chooseRole">Registracija</Link></p>
       </div>
 
 

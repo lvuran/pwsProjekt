@@ -173,7 +173,7 @@ function ReportPage() {
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <h2 className="mb-4">{isEdit ? "Uredi prijavu" : "Nova prijava"}</h2>
+        <h2 className="mb-4" style={{marginTop: "50px"}}>{isEdit ? "Uredi prijavu" : "Nova prijava"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
 
@@ -270,9 +270,12 @@ function ReportPage() {
               </>
             ) : (
               <>
-                <button className="btn btn-primary me-2" onClick={() => saveReport("ACTIVE")}>
+              <div className="text-center">
+                <button className="pagigumb me-2" onClick={() => saveReport("ACTIVE")}>
                   Objavi
                 </button>
+              </div>
+                
                 {/*<button className="btn btn-secondary" onClick={() => saveReport("DRAFT")}>
                   Spremi kao skicu
                 </button>*/}

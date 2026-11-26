@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import DOMPurify from "dompurify";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "leaflet/dist/leaflet.css";
@@ -79,7 +79,7 @@ function RequestDetailsPage() {
     <>
       <Header></Header>
       <div className="container mt-4 mb-4">
-        <button className="btn btn-link ps-0 mb-2" onClick={() => navigate(-1)}>← Natrag</button>
+        <Link className="back-link" onClick={() => navigate(-1)}>← Natrag</Link>
         <h2 className="mb-3">{request.title}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
