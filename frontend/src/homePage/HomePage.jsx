@@ -9,6 +9,7 @@ import './HomePage.css'
 import axios from "axios"
 import { types } from "../utils/types"
 
+
 const PAGE_SIZE = 10
 const SEARCH_KEYS = ['type', 'description', 'place']
 

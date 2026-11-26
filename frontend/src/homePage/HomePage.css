@@ -5,7 +5,10 @@
 .Search{
     width: 100%;
 }
-.Filter{
-    width: 100%;
-    background-color:red;
+select{
+    background-color: white;
+}
+.Search{
+    background-color: white;
+    border: 1px solid black;
 }

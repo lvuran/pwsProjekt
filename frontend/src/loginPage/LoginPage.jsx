@@ -5,6 +5,7 @@ import GoogleAuth from '../components/GoogleAuth';
 import RichTextEditor from '../components/RichTextEditor';
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { useAuth } from "../context/AuthContext";
 
 function LoginPage(){
 
@@ -14,6 +15,7 @@ function LoginPage(){
     const [submitted, setSubmitted] = useState(false);
 
     const navigate = useNavigate();
+    const { refreshUser } = useAuth();
 
      function handleGoogleLogin() {
        
@@ -50,6 +52,7 @@ function LoginPage(){
 
         if (response.ok) {
             console.log("Login successful!");
+            await refreshUser();
             navigate("/homePage");
         } else if (response.status === 401) {
             setError("Pogrešno korisničko ime ili lozinka.");

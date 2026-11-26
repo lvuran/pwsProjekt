@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import 'bootstrap/dist/css/bootstrap.css';
 import './index.css'
 import App from './App.jsx'
-import 'bootstrap/dist/css/bootstrap.css';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom'
 import HomePage from './homePage/HomePage.jsx';
 import LoginPage from './loginPage/LoginPage.jsx';
@@ -25,6 +25,7 @@ import AllNotificationsPage from './allNotificationsPage/AllNotificationsPage.js
 import EditorHomePage from './editorHomePage/EditorHomePage.jsx';
 import OrganizationHomePage from './organizationHomePage/OrganizationHomePage.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import EditorTypeControlPage from './editorTypeControlPage/EditorTypeControlPage.jsx';
 
 
 const router= createBrowserRouter([
@@ -50,7 +51,8 @@ const router= createBrowserRouter([
   {path:'/requests/accepted', element:<AcceptedRequestsPage />},
   {path:'/notifications', element:<AllNotificationsPage />},
   {path:'/homePage/editor', element:<EditorHomePage />},
-  {path:'/homePage/organization', element:<OrganizationHomePage />}
+  {path:'/homePage/organization', element:<OrganizationHomePage />},
+  {path:'/editor/typeControl', element:<EditorTypeControlPage />}
 ]);
 
 createRoot(document.getElementById('root')).render(

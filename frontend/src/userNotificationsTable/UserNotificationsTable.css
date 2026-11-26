@@ -1,0 +1,28 @@
+.editorgumbi{
+    background-color: #dd700b;
+    color: white;
+    border-radius: 5px;
+    border: 1px solid black;
+    width: 200px;
+    margin-right: 10px;
+    margin-top: 5px;
+}
+.redEditor{
+    margin-bottom: 20px;
+    margin-top: 30px;
+}
+@media screen and (max-width: 769px){
+.mojeobavijesti{
+    margin-top: 30px;
+    width: fit-content;
+}
+body{
+    margin-left: 10px;
+}
+.redEditor{
+    margin-top: 60px;
+}
+.editorgumbi{
+    width: 100%;
+}
+}

@@ -4,6 +4,7 @@
   import "bootstrap/dist/css/bootstrap.min.css";
   import Header from "../header/Header";
   import NotificationsTable from "../components/NotificationsTable";
+  import './UserNotificationsTable.css'
 
   const STATUS_FILTERS = [
     { value: "all", label: "Svi statusi" },
@@ -62,12 +63,29 @@
       <>
         <Header></Header>
         <div className="container mt-4 mb-4">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <h2 className="mb-0">Moje obavijesti</h2>
-            <button className="btn btn-primary" onClick={() => navigate("/notificationPage")}>
-              Nova obavijest
-            </button>
-          </div>
+
+
+            <div className="redEditor row">
+              <div className="col-sm-12 col-md-4">
+                <h2 className="mojeObavijesti">Moje obavijesti</h2>
+              </div>
+
+              <div className="col-sm-12 col-md-4">
+                <button className="editorgumbi" onClick={() => navigate("/editor/typeControl")}>
+                Upravljanje tipovima
+                </button>
+              </div>
+
+              <div className="col-sm-12 col-md-4">
+                <button className="editorgumbi" onClick={() => navigate("/notificationPage")}>
+                Nova obavijest
+                </button>
+              </div>
+
+            </div>
+
+            
+
 
           {error && <div className="alert alert-danger">{error}</div>}
           {loading && <p>Učitavanje...</p>}

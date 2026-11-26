@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../utils/html";
+
 
 function NotificationPage() {
   const navigate = useNavigate();
@@ -135,7 +136,12 @@ function NotificationPage() {
   return (
     <>
       <Header></Header>
+      
       <div className="container mt-4 mb-4">
+        <Link to="/homePage/editor" className='back-link'>← Povratak</Link>
+        <br></br>
+        <br></br>
+
         <h2 className="mb-4">{isEdit ? "Uredi obavijest" : "Nova obavijest"}</h2>
 
         {error && <div className="alert alert-danger">{error}</div>}
