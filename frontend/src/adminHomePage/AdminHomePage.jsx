@@ -17,7 +17,7 @@ function AdminHomePage() {
   useEffect(() => {
     const fetchPending = async () => {
       try {
-        const res = await axios.get("http://localhost:8081/admin/humanitarian/pending", { withCredentials: true });  //organizacije sa statusom UNDECIDED
+        const res = await axios.get("http://localhost:8081/humanitarian/status/new", { withCredentials: true });  //organizacije sa statusom UNDECIDED
         setOrganizations(res.data);
       } catch (e) {
         console.error("Greška: ", e);
@@ -43,7 +43,7 @@ function AdminHomePage() {
     setBusyId(id);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/admin/humanitarian/${id}/approve`, {}, { withCredentials: true });  //odobravanje organizacije
+      await axios.patch(`http://localhost:8081/humanitarian/status/accept/${id}`, {}, { withCredentials: true });  //odobravanje organizacije
       setOrganizations(organizations.filter((o) => o.id !== id));
     } catch (e) {
       console.error("Greška: ", e);
@@ -58,7 +58,7 @@ function AdminHomePage() {
     setBusyId(id);
     setError("");
     try {
-      await axios.post(`http://localhost:8081/admin/humanitarian/${id}/reject`, {}, { withCredentials: true });  //odbijanje organizacije
+      await axios.patch(`http://localhost:8081/humanitarian/status/reject/${id}`, {}, { withCredentials: true });  //odbijanje organizacije
       setOrganizations(organizations.filter((o) => o.id !== id));
     } catch (e) {
       console.error("Greška: ", e);

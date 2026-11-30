@@ -34,9 +34,9 @@ const NotificationsTable = ({ data, onEdit, onDelete }) => {
                   )}
                 </td>
                 <td>{n.title}</td>
-                <td>{n.type}</td>
+                <td>{n.category}</td>
                 <td>{preview}</td>
-                <td>{STATUS_LABELS[n.active] ?? n.active}</td>
+                <td>{STATUS_LABELS[n.state] ?? n.state}</td>
                 <td className="text-nowrap">
                   <button className="btn btn-sm btn-primary me-2" onClick={() => onEdit(n.id)}>
                     Uredi

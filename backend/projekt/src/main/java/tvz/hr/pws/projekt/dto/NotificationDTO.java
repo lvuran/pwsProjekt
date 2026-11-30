@@ -1,5 +1,6 @@
 package tvz.hr.pws.projekt.dto;
 
+import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 import tvz.hr.pws.projekt.model.enumereation.Type;
 
 public class NotificationDTO {
@@ -12,8 +13,9 @@ public class NotificationDTO {
     private String imagePath;
     private Type type;//
     private String category;
+    private NotificationState state;
 
-    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category) {
+    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category, NotificationState state) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -22,6 +24,7 @@ public class NotificationDTO {
         this.imagePath = imagePath;
         this.type = type;
         this.category = category;
+        this.state = state;
     }
 
     public NotificationDTO() {
@@ -89,5 +92,13 @@ public class NotificationDTO {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public NotificationState getState() {
+        return state;
+    }
+
+    public void setState(NotificationState state) {
+        this.state = state;
     }
 }

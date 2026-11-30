@@ -7,6 +7,7 @@ import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
 import tvz.hr.pws.projekt.model.NotificationCategory;
 import tvz.hr.pws.projekt.model.Report;
+import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 import tvz.hr.pws.projekt.repository.NotificationCategoryRepository;
 import tvz.hr.pws.projekt.repository.NotificationRepository;
 import tvz.hr.pws.projekt.repository.UserRepository;
@@ -46,6 +47,8 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setActive(true);
         NotificationCategory category =  notificationCategoryRepository.findByName(notificationDTO.getCategory());
         notification.setCategory(category);
+
+        notification.setState(notificationDTO.getState());
         notificationRepository.save(notification);
         logsService.save(
                 "INFO",
@@ -112,14 +115,14 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public List<NotificationDTO> getAllNotifications() {
-        return mapDtos(notificationRepository.findAll().stream().filter(r -> r.getActive()).toList());
+        return mapDtos(notificationRepository.findAll().stream().filter(r -> r.getState().equals(NotificationState.ACTIVE)).toList());
     }
 
     @Override
     public Boolean deactivateNotification(Long id) {
         try {
             Notification notification = notificationRepository.findById(id).orElseThrow(() -> new RuntimeException("Obavijest nije pronadena"));
-            notification.setActive(false);
+            notification.setState(NotificationState.INACTIVE);
             notificationRepository.save(notification);
             return Boolean.TRUE;
         } catch (Exception e){
@@ -181,6 +184,7 @@ public class NotificationServiceImpl implements NotificationService {
                 notification.getUser().getUsername(),
                 notification.getImagePath(),
                 notification.getType(),
-                notification.getCategory().getName());
+                notification.getCategory().getName(),
+                notification.getState());
     }
 }

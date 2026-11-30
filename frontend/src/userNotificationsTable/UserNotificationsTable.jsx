@@ -39,7 +39,7 @@
     // only the notifications that match the selected status
     const filteredNotifications = useMemo(() => {
       if (statusFilter === "all") return notifications;
-      return notifications.filter((n) => n.active === statusFilter);
+      return notifications.filter((n) => n.state === statusFilter);
     }, [notifications, statusFilter]);
 
 

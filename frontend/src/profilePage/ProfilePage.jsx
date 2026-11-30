@@ -33,11 +33,14 @@ function ProfilePage() {
                 const res = await axios.get("http://localhost:8081/user/me", { withCredentials: true });  //dohvat profila korisnika
                 setProfile(res.data);
                 setOriginal(res.data);
+              
 
                 if (res.data.role === "ROLE_HUMANITARIAN") {
-                    const h = await axios.get("http://localhost:8081/humanitarian/me", { withCredentials: true });  //dohvat podataka organizacije
+                    const h = await axios.get(`http://localhost:8081/humanitarian/${res.data.id}`, { withCredentials: true });  //dohvat podataka organizacije
                     setHelpTypes(h.data.helpTypes ?? []);
                     setOriginalHelpTypes(h.data.helpTypes ?? []);
+
+                      console.log(h.data.helpTypes);
                 } else if (res.data.role === "ROLE_USER") {
                     try {
                         const r = await axios.get("http://localhost:8081/report/user", { withCredentials: true });  //dohvat reportova od korisnika

@@ -9,6 +9,7 @@ import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.model.NotificationCategory;
+import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
@@ -63,6 +64,7 @@ public class NotificationController {
     public ResponseEntity<List<NotificationDTO>> getNotificationByUser (Principal principal) {
         return ResponseEntity.ok(notificationService.getAllNotificationsByUser(principal.getName()));
     }
+
 
     @GetMapping("/category")
     public ResponseEntity<List<NotificationCategory>> getCategories() {

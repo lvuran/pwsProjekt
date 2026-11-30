@@ -49,8 +49,8 @@ function NotificationPage() {
         setTitle(n.title ?? "");
         setDescription(n.description ?? "");
         setImagePath(n.imagePath ?? "");
-        setType(n.type ?? "");
-        setStatus(n.active ?? "ACTIVE");
+        setType(n.category ?? "");
+        setStatus(n.state ?? "ACTIVE");
       } catch (e) {
         console.error("Greška: ", e);
         setError("Nije moguće dohvatiti obavijest.");
@@ -106,6 +106,7 @@ function NotificationPage() {
       title: title.trim(),
       description: description,
      // imagePath: imagePath.trim(),
+     state: statusToSave
     };
 
     try {
@@ -146,6 +147,7 @@ function NotificationPage() {
 
         {error && <div className="alert alert-danger">{error}</div>}
 
+//TYPE
         <div className="mb-3">
           <label htmlFor="type" className="form-label">Tip obavijesti</label>
           <select
@@ -194,6 +196,8 @@ function NotificationPage() {
           {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
         </div>
 
+
+//STATUS
         {isEdit ? (
           <>
             <div className="mb-3">
@@ -215,7 +219,7 @@ function NotificationPage() {
               <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
               Spremi izmjene
             </button>
-            <button className="btn btn-secondary mb-2" onClick={() => navigate("/notifications/my")}>
+            <button className="btn btn-secondary mb-2" onClick={() => navigate("/myNotificationPage")}>
               Odustani
             </button>
             </div>

@@ -6,6 +6,7 @@ import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.HumanitarianDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
 import tvz.hr.pws.projekt.dto.RequestDTO;
+import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Humanitarian;
 import tvz.hr.pws.projekt.model.Request;
 import tvz.hr.pws.projekt.model.Stock;
@@ -52,10 +53,9 @@ public class HumanitarianServiceImpl implements HumanitarianService {
     }
 
     @Override
-    public Boolean acceptRequest(Long requestId, String name) {
+    public Boolean acceptRequest(Long requestId) {
 
-        Humanitarian humanitarian = humanitarianRepository.findByUserId(userRepository.findByUsername(name).get().getId());
-        try {
+         try {
             Request request = requestRepository.findById(requestId).orElseThrow(()-> new RuntimeException("request not found"));
            request.setAccepted(Boolean.TRUE);
             requestRepository.save(request);
@@ -70,10 +70,30 @@ public class HumanitarianServiceImpl implements HumanitarianService {
     }
 
     @Override
+    public Boolean rejectRequest(Long requestId) {
+            try {
+                Request request = requestRepository.findById(requestId).orElseThrow(()-> new RuntimeException("request not found"));
+                request.setAccepted(Boolean.FALSE);
+                request.setActive(Boolean.FALSE);
+                requestRepository.save(request);
+                return Boolean.TRUE;
+            } catch (Exception e) {
+                logsService.save("ERROR",
+                        "HumanitarianService",
+                        e.getMessage(),
+                        ExceptionUtils.getStackTrace(e));
+                return Boolean.FALSE;
+            }
+
+
+    }
+
+
+    @Override
     public HumanitarianDTO fetchHumanitarianById(Long humanitarianId) {
         try {
-            HumanitarianDTO humanitarianDTO = humanitarianRepository.findById(humanitarianId).map(this::mapDTO).orElseThrow(()-> new RuntimeException("Humanitarian not found"));
-            return humanitarianDTO;
+            Humanitarian humanitarianDTO = humanitarianRepository.findByUserId(humanitarianId);
+            return this.mapDTO(humanitarianDTO);
         } catch (Exception e) {
             logsService.save("ERROR",
                     "HumanitarianService",
@@ -94,7 +114,7 @@ public class HumanitarianServiceImpl implements HumanitarianService {
 
     @Override
     public List<RequestDTO> fetchIncomingByHumanitarian(String name) {
-
+        Optional<AppUser> user = userRepository.findByUsername(name);
         Humanitarian humanitarian = humanitarianRepository.findByUserId(userRepository.findByUsername(name).get().getId());
         List<Request> requests = requestRepository.findByHumanitarianId(humanitarian.getId());
         return requestService.mapDtos(requests.stream().filter(request -> (request.getAccepted()==Boolean.FALSE) && (request.getActive()==Boolean.TRUE) ).toList());

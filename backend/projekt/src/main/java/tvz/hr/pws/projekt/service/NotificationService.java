@@ -3,6 +3,7 @@ package tvz.hr.pws.projekt.service;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.model.Notification;
 import tvz.hr.pws.projekt.model.NotificationCategory;
+import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 
 import java.util.List;
 

@@ -11,7 +11,8 @@ public interface HumanitarianService {
 
     List<HumanitarianDTO> getAllHumanitarians();
     List<HumanitarianDTO> getAllNewHumanitarians();
-    Boolean acceptRequest(Long requestId, String name);
+    Boolean acceptRequest(Long requestId);
+    Boolean rejectRequest(Long requestId);
     HumanitarianDTO fetchHumanitarianById(Long id);
     List<RequestDTO> fetchAcceptedByHumanitarian(String name);
     List<RequestDTO> fetchIncomingByHumanitarian(String name);
