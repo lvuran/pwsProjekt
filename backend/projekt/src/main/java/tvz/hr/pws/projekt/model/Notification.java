@@ -2,6 +2,8 @@ package tvz.hr.pws.projekt.model;
 
 import jakarta.persistence.*;
 import org.antlr.v4.runtime.misc.NotNull;
+import tvz.hr.pws.projekt.model.enumereation.NotificationState;
+import tvz.hr.pws.projekt.model.enumereation.Role;
 import tvz.hr.pws.projekt.model.enumereation.Type;
 
 import java.time.LocalDateTime;
@@ -41,7 +43,11 @@ public class Notification {
     @JoinColumn(name = "APPUSER_ID", nullable = false)
     private AppUser user;
 
-    public Notification(Long id, String title, String description, LocalDateTime posted, Boolean active, AppUser user, Type type, String imagePath) {
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private NotificationState state;
+
+    public Notification(Long id, String title, String description, LocalDateTime posted, Boolean active, AppUser user, Type type, String imagePath, NotificationState state) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -50,6 +56,7 @@ public class Notification {
         this.user = user;
         this.type = type;
         this.imagePath = imagePath;
+        this.state = state;
     }
 
     public Notification() {
@@ -125,5 +132,13 @@ public class Notification {
 
     public void setImagePath(String imagePath) {
         this.imagePath = imagePath;
+    }
+
+    public NotificationState getState() {
+        return state;
+    }
+
+    public void setState(NotificationState state) {
+        this.state = state;
     }
 }

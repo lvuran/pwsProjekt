@@ -75,7 +75,7 @@ function RequestDetailsPage() {
     if (!window.confirm("Jeste li sigurni da želite odbiti zahtjev?")) return;
     runAction(
       "reject",
-      () => axios.patch(`http://localhost:8081/humanitarian/status/reject/${id}`, {}, { withCredentials: true }),  // odbijanje zahtjeva
+      () => axios.patch(`http://localhost:8081/humanitarian/reject/${id}`, {}, { withCredentials: true }),  // odbijanje zahtjeva
       "Zahtjev nije odbijen. Pokušajte ponovno."
     );
   };
@@ -84,7 +84,7 @@ function RequestDetailsPage() {
     if (!window.confirm("Jeste li sigurni da želite deaktivirati zahtjev?")) return;
     runAction(
       "deactivate",
-      () => axios.patch(`http://localhost:8081/notification/deactivate/${id}`, {}, { withCredentials: true }),  // deaktivacija
+      () => axios.patch(`http://localhost:8081/request/deactivate/${id}`, {}, { withCredentials: true }),  // deaktivacija
       "Zahtjev nije deaktiviran. Pokušajte ponovno."
     );
   };
