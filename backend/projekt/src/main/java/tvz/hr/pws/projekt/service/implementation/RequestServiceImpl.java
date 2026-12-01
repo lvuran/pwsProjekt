@@ -127,10 +127,10 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public List<RequestDTO> getAllRequestsByUser(Long userId) {
+    public List<RequestDTO> getAllRequestsByUser(String name) {
         try {
-            AppUser user = userService.loadCurrentUser();
-            List<Request> requests = requestRepository.findByUserId(user.getId());
+            Optional<AppUser> user = userRepository.findByUsername(name);
+            List<Request> requests = requestRepository.findByUserId(user.get().getId());
             return mapDtos(requests);
         } catch (Exception e) {
             logsService.save("ERROR",

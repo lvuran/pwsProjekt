@@ -14,7 +14,7 @@ public interface RequestService {
     RequestDTO fetchRequestById(Long requestId);
     Boolean updateRequest(RequestDTO requestDTO);
     Boolean deleteRequest(Long id);
-    List<RequestDTO> getAllRequestsByUser(Long userId);
+    List<RequestDTO> getAllRequestsByUser(String name);
     Boolean deactivateRequest(Long id);
     List<RequestDTO> getAllRequestsByHelpType(HelpType type);
     List<RequestDTO> getAll();

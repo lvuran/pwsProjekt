@@ -50,9 +50,9 @@ public class RequestController {
         return ResponseEntity.ok(requestService.deactivateRequest(id));
     }
 
-    @GetMapping("user/{id}")
-    public ResponseEntity<List<RequestDTO>> getRequestByUser (@PathVariable("id") Long id) {
-        return ResponseEntity.ok(requestService.getAllRequestsByUser(id));
+    @GetMapping("/user")
+    public ResponseEntity<List<RequestDTO>> getRequestByUser (Principal principal) {
+        return ResponseEntity.ok(requestService.getAllRequestsByUser(principal.getName()));
     }
 
     @GetMapping("/type")
