@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -9,9 +9,31 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import Header from "../header/Header";
-import RichTextEditor from "../components/RichTextEditor";
+
 import { stripHtml } from "../utils/html";
 import { HELP_TYPE_LABELS } from "../utils/helpTypes";
+
+
+
+
+const RichTextEditor = lazy(() => import("../components/RichTextEditor"));
+
+class EditorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(err) {
+    console.error("Uređivač teksta nije dostupan: ", err);
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+
+
+
 
 const customIcon = L.icon({
   iconUrl: markerIcon,
@@ -47,10 +69,13 @@ function RequestPage() {
   const [x, setX] = useState(null);
   const [y, setY] = useState(null);
 
+  const [online, setOnline] = useState(navigator.onLine);
+
   const [error, setError] = useState("");
+  const [mapError, setMapError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  // load the chosen organization, so we can show its name
+
   useEffect(() => {
     const fetchOrganization = async () => {
       try {
@@ -63,6 +88,9 @@ function RequestPage() {
     };
     fetchOrganization();
   }, [humanitarianId]);
+
+
+
 
   const handleMapClick = async (lat, lng) => {
     setX(lat);
@@ -100,7 +128,6 @@ function RequestPage() {
       return;
     }
 
-    // id, userId, posted and status are NOT sent: the backend sets them
     const requestDTO = {
       humanitarianId: Number(humanitarianId),
       helpType: helpType,
@@ -123,6 +150,32 @@ function RequestPage() {
     }
   };
 
+  const handleMapError = () => {
+    setMapError("Karta se ne može učitati. Molimo ručno upišite adresu i mjesto.");
+  };
+
+  useEffect(() => {
+    if (!navigator.onLine) {
+      handleMapError();
+      return;
+    }
+  
+    const img = new Image();
+    const timeout = setTimeout(handleMapError, 5000);
+    img.onload = () => clearTimeout(timeout);
+    img.onerror = () => {
+      clearTimeout(timeout);
+      handleMapError();
+    };
+    img.src = `https://tile.openstreetmap.org/0/0/0.png?t=${Date.now()}`;
+    window.addEventListener("offline", handleMapError);
+    return () => {
+      clearTimeout(timeout);
+      img.onload = img.onerror = null;
+      window.removeEventListener("offline", handleMapError);
+    };
+    }, []);
+
   return (
     <>
       <Header></Header>
@@ -144,8 +197,8 @@ function RequestPage() {
                 onChange={(e) => setHelpType(e.target.value)}
               >
                 <option value="">Odaberi vrstu...</option>
-                {Object.keys(HELP_TYPE_LABELS).map((key) => (
-                  <option key={key} value={key}>{HELP_TYPE_LABELS[key]}</option>
+                {(organization?.helpTypes ?? []).map((key) => (
+                  <option key={key} value={key}>{HELP_TYPE_LABELS[key] ?? key}</option>
                 ))}
               </select>
               {submitted && !helpTypeValid && <div className="invalid-feedback">Odaberite vrstu pomoći.</div>}
@@ -163,24 +216,69 @@ function RequestPage() {
             </div>
 
             <div className="mb-3">
-              <label className="form-label">Opis</label>
-              <RichTextEditor value={description} onChange={setDescription} height={300} />
-              {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
-            </div>
+                          <label className="form-label">Opis</label>
+                          {online ? (
+                            <EditorBoundary
+                              fallback={
+                                <textarea
+                                  className="form-control"
+                                  rows={8}
+                                  value={description}
+                                  onChange={(e) => setDescription(e.target.value)}
+                                />
+                              }
+                            >
+                              <Suspense fallback={<div className="text-muted">Učitavanje uređivača...</div>}>
+                                <RichTextEditor value={description} onChange={setDescription} height={300} />
+                              </Suspense>
+                            </EditorBoundary>
+                          ) : (
+                            <textarea
+                              className="form-control"
+                              rows={8}
+                              value={description}
+                              onChange={(e) => setDescription(e.target.value)}
+                            />
+                          )}
+                          {submitted && !descriptionValid && (
+                            <div className="text-danger mt-1">Opis je obavezan.</div>
+                          )}
+                        </div>
 
             <div className="mb-3">
-              <label className="form-label">Lokacija (kliknite na kartu)</label>
-              <div style={{ height: "350px" }}>
-                <MapContainer center={ZAGREB} zoom={13} style={{ height: "100%", width: "100%" }}>
-                  <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                  <ClickHandler onMapClick={handleMapClick} />
-                  {locationValid && <Marker position={[x, y]} icon={customIcon} />}
-                </MapContainer>
-              </div>
-              {submitted && !locationValid && <div className="text-danger mt-1">Odaberite lokaciju na karti.</div>}
-            </div>
+                          <label className="form-label">Lokacija (kliknite na kartu)</label>
+                          {mapError ? (
+                            <div className="alert alert-warning">{mapError}</div>
+                          ) : (
+                            <div style={{ height: "350px" }}>
+                              <MapContainer
+                                center={locationValid ? [x, y] : ZAGREB}
+                                zoom={locationValid ? 16 : 13}
+                                style={{ height: "100%", width: "100%" }}
+                              >
+                                <TileLayer
+                                  attribution='&copy; OpenStreetMap contributors'
+                                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                                  eventHandlers={{
+                                    tileerror: handleMapError,
+                                  }}
+                                />
+            
+                                <ClickHandler onMapClick={handleMapClick} />
+            
+                                {locationValid && (
+                                  <Marker position={[x, y]} icon={customIcon} />
+                                )}
+                              </MapContainer>
+                            </div>
+                          )}
+            
+                          {submitted && !locationValid && (
+                            <div className="text-danger mt-1">
+                              Odaberite lokaciju.
+                            </div>
+                          )}
+                        </div>
 
             <div className="mb-3">
               <label htmlFor="place" className="form-label">Mjesto</label>
@@ -207,7 +305,7 @@ function RequestPage() {
             <button className="btn btn-primary me-2" onClick={() => sendRequest()}>
               Pošalji zahtjev
             </button>
-            <button className="btn btn-secondary" onClick={() => navigate("/organizations")}>
+            <button className="btn btn-secondary" onClick={() => navigate("/organizationsPage")}>
               Odustani
             </button>
 

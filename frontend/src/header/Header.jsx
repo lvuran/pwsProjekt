@@ -28,7 +28,7 @@ function Header(){
                 {hasRole("ROLE_EDITOR") &&<Link to="/homePage/editor">Urednik</Link>}
                 {isApprovedHumanitarian &&<Link to="/homePage/organization">Organizacija</Link>}
                 {hasRole("ROLE_ADMIN") &&<Link to="/homePage/admin">Zahtjevi</Link>}
-                <Link to="/userCreation">Kreiranje korisnika</Link>
+                {hasRole("ROLE_ADMIN") &&<Link to="/userCreation">Kreiranje korisnika</Link>}
                 {hasRole("ROLE_ADMIN") &&<Link to="/logs">Logovi</Link>}
                 {user && <Link to="/profilePage">Profil</Link>}
                 {!user && <Link to="/loginPage">Prijava</Link>}

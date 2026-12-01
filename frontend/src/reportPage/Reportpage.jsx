@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -9,9 +9,32 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import Header from "../header/Header";
-import RichTextEditor from "../components/RichTextEditor";
+
 import { stripHtml } from "../utils/html";
 import { types } from "../utils/types";
+
+
+
+
+const RichTextEditor = lazy(() => import("../components/RichTextEditor"));
+
+class EditorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(err) {
+    console.error("Uređivač teksta nije dostupan: ", err);
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+
+
+
+
 
 const customIcon = L.icon({
   iconUrl: markerIcon,
@@ -37,7 +60,7 @@ function ClickHandler({ onMapClick }) {
 
 function ReportPage() {
   const navigate = useNavigate();
-  const { id } = useParams();          // undefined when creating a new report
+  const { id } = useParams();
   const isEdit = id !== undefined;
 
   //const [types, setTypes] = useState([]);
@@ -47,9 +70,12 @@ function ReportPage() {
   const [address, setAddress] = useState("");
   const [x, setX] = useState(null);   // latitude
   const [y, setY] = useState(null);   // longitude
-  const [status, setStatus] = useState("ACTIVE");   // only used when editing
+  const [status, setStatus] = useState("ACTIVE");
+
+  const [online, setOnline] = useState(navigator.onLine);
 
   const [error, setError] = useState("");
+  const [mapError, setMapError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loadingReport, setLoadingReport] = useState(isEdit);
 
@@ -67,7 +93,6 @@ function ReportPage() {
     fetchTypes();
   }, []);*/
 
-  // when editing, load the existing report into the inputs
   useEffect(() => {
     if (!isEdit) return;
 
@@ -92,12 +117,11 @@ function ReportPage() {
     fetchReport();
   }, [id]);
 
-  // called when the user clicks on the map
+
   const handleMapClick = async (lat, lng) => {
     setX(lat);
     setY(lng);
 
-    // ask OpenStreetMap which address is at that point, and fill the inputs
     try {
       const res = await axios.get("https://nominatim.openstreetmap.org/reverse", {
         params: { lat: lat, lon: lng, format: "json", "accept-language": "hr" },
@@ -108,11 +132,10 @@ function ReportPage() {
       setPlace(a.city || a.town || a.village || a.suburb || "");
     } catch (e) {
       console.error("Greška kod dohvata adrese: ", e);
-      // not a problem, the user can type the address manually
     }
   };
 
-  // true/false checks, one per rule
+
   const typeValid = type !== "";
   const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img");
   const placeValid = place.trim() !== "";
@@ -123,7 +146,6 @@ function ReportPage() {
     return typeValid && descriptionValid && placeValid && addressValid && locationValid;
   };
 
-  // statusToSave is "ACTIVE", "DRAFT" or "INACTIVE"
   const saveReport = async (statusToSave) => {
     setSubmitted(true);
     setError("");
@@ -132,8 +154,6 @@ function ReportPage() {
       return;
     }
 
-
-    // id, posted and userId are NOT sent: the backend handles them.
     const reportDTO = {
       id: id,
       type: type,
@@ -159,7 +179,48 @@ function ReportPage() {
     }
   };
 
-  // all hooks are above this line, so an early return is safe here
+  const handleMapError = () => {
+  setMapError("Karta se ne može učitati. Molimo ručno upišite adresu i mjesto.");
+};
+
+
+useEffect(() => {
+  if (!navigator.onLine) {
+    handleMapError();
+    return;
+  }
+
+  const img = new Image();
+  const timeout = setTimeout(handleMapError, 5000);
+  img.onload = () => clearTimeout(timeout);
+  img.onerror = () => {
+    clearTimeout(timeout);
+    handleMapError();
+  };
+  img.src = `https://tile.openstreetmap.org/0/0/0.png?t=${Date.now()}`;
+  window.addEventListener("offline", handleMapError);
+  return () => {
+    clearTimeout(timeout);
+    img.onload = img.onerror = null;
+    window.removeEventListener("offline", handleMapError);
+  };
+  }, []);
+
+
+  useEffect(() => {
+    const goOnline = () => setOnline(true);
+    const goOffline = () => setOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+
+
+
+
   if (loadingReport) {
     return (
       <>
@@ -168,6 +229,8 @@ function ReportPage() {
       </>
     );
   }
+
+  
 
   return (
     <>
@@ -198,7 +261,29 @@ function ReportPage() {
 
             <div className="mb-3">
               <label className="form-label">Opis</label>
-              <RichTextEditor value={description} onChange={setDescription} height={300} />
+              {online ? (
+                <EditorBoundary
+                  fallback={
+                    <textarea
+                      className="form-control"
+                      rows={8}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                    />
+                  }
+                >
+                  <Suspense fallback={<div className="text-muted">Učitavanje uređivača...</div>}>
+                    <RichTextEditor value={description} onChange={setDescription} height={300} />
+                  </Suspense>
+                </EditorBoundary>
+              ) : (
+                <textarea
+                  className="form-control"
+                  rows={8}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              )}
               {submitted && !descriptionValid && (
                 <div className="text-danger mt-1">Opis je obavezan.</div>
               )}
@@ -206,23 +291,39 @@ function ReportPage() {
 
             <div className="mb-3">
               <label className="form-label">Lokacija (kliknite na kartu)</label>
-              <div style={{ height: "350px" }}>
-                <MapContainer
-                  center={locationValid ? [x, y] : ZAGREB}
-                  zoom={locationValid ? 16 : 13}
-                  style={{ height: "100%", width: "100%" }}
-                >
-                  <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                  <ClickHandler onMapClick={handleMapClick} />
-                  {locationValid && <Marker position={[x, y]} icon={customIcon} />}
-                </MapContainer>
-              </div>
+              {mapError ? (
+                <div className="alert alert-warning">{mapError}</div>
+              ) : (
+                <div style={{ height: "350px" }}>
+                  <MapContainer
+                    center={locationValid ? [x, y] : ZAGREB}
+                    zoom={locationValid ? 16 : 13}
+                    style={{ height: "100%", width: "100%" }}
+                  >
+                    <TileLayer
+                      attribution='&copy; OpenStreetMap contributors'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      eventHandlers={{
+                        tileerror: handleMapError,
+                      }}
+                    />
+
+                    <ClickHandler onMapClick={handleMapClick} />
+
+                    {locationValid && (
+                      <Marker position={[x, y]} icon={customIcon} />
+                    )}
+                  </MapContainer>
+                </div>
+              )}
+
               {submitted && !locationValid && (
-                <div className="text-danger mt-1">Odaberite lokaciju na karti.</div>
+                <div className="text-danger mt-1">
+                  Odaberite lokaciju.
+                </div>
               )}
             </div>
+            
 
             <div className="mb-3">
               <label htmlFor="place" className="form-label">Mjesto</label>
