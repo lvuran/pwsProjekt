@@ -17,4 +17,5 @@ public interface UserService {
     Boolean update(AppUserDTO user, String name);
     AppUser loadCurrentUser();
     Boolean changeUserRole(RoleDTO newRole);
+    Boolean checkUsername(String name);
 }

@@ -5,8 +5,8 @@ const LogsTable = ({ data }) => {
         <thead>
           <tr>
             <th>Vrijeme</th>
-            <th>Korisnik</th>
-            <th>Radnja</th>
+            <th>Status</th>
+            <th>Mjesto</th>
             <th>Opis</th>
           </tr>
         </thead>
@@ -14,9 +14,9 @@ const LogsTable = ({ data }) => {
           {data.map((log) => (
             <tr key={log.id}>
               <td className="text-nowrap">{new Date(log.timestamp).toLocaleString("hr-HR")}</td>
-              <td>{log.username}</td>
-              <td>{log.action}</td>
-              <td>{log.description}</td>
+              <td>{log.level}</td>
+              <td>{log.logger}</td>
+              <td>{log.message}</td>
             </tr>
           ))}
           {data.length === 0 && (

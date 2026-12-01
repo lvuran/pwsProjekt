@@ -1,10 +1,14 @@
 package tvz.hr.pws.projekt.service.implementation;
 
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import tvz.hr.pws.projekt.model.AppLog;
 import tvz.hr.pws.projekt.repository.LogsRepository;
 import tvz.hr.pws.projekt.service.LogsService;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -30,5 +34,9 @@ public class LogsServiceImpl implements LogsService {
     @Override
     public List<AppLog> getAll() {
         return logsRepository.findAll();
+    }
+
+    public Page<AppLog> getAllLogs(Pageable pageable) {
+        return logsRepository.findAll(pageable);
     }
 }

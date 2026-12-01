@@ -43,6 +43,28 @@ function RegistrationPage() {
             passwordsMatch;
     };
 
+    const checkUsername = async () => {
+    const value = username.trim();
+
+    if (value === "") {
+        setUsernameTaken(false);
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            `http://localhost:8081/user/username-available/${username}`,
+            { withCredentials: true }
+        );
+
+        // Backend returns false if username is taken
+        setUsernameTaken(response.data === false);
+
+    } catch (err) {
+        console.error("Error checking username:", err);
+    }
+};
+
     const Register = async (e) => {
         e.preventDefault();
         setSubmitted(true);
@@ -143,11 +165,22 @@ function RegistrationPage() {
                             <label htmlFor="username" className="form-label">Korisničko ime:</label>
                             <input
                                 type="text"
-                                className={`form-control ${submitted ? (username.trim() === "" || usernameTaken ? "is-invalid" : "is-valid") : ""}`}
-                                id="username"
+                               className={`form-control ${
+        submitted
+            ? (username.trim() === "" || usernameTaken
+                ? "is-invalid"
+                : "is-valid")
+            : (usernameTaken ? "is-invalid" : "")
+    }`}id="username"
                                 value={username}
-                                onChange={(e) => { setUsername(e.target.value); setUsernameTaken(false); }} />
-                            {submitted && username.trim() === "" && <div className="invalid-feedback">Korisničko ime je obavezno.</div>}
+                                onChange={(e) => { setUsername(e.target.value); setUsernameTaken(false); }}  onBlur={checkUsername} />
+                          
+                          {usernameTaken && (
+    <div className="invalid-feedback">
+        Korisničko ime je već zauzeto.
+    </div>
+)}
+                           {submitted && username.trim() === "" && <div className="invalid-feedback">Korisničko ime je obavezno.</div>}
                             {submitted && usernameTaken && <div className="invalid-feedback">Korisničko ime je već zauzeto.</div>}
                         </div>
                     </div>

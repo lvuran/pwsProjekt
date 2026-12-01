@@ -27,12 +27,11 @@ public class ReportController {
     public ResponseEntity<Boolean> createReport (@RequestBody ReportDTO reportDTO, Principal principal) {
 
         if (principal == null) {
-            return ResponseEntity.status(401).build();
+            return ResponseEntity.ok(reportService.guestReport(reportDTO));
+            //return ResponseEntity.status(401).build();
         }
 
-        reportService.createReport(reportDTO, principal.getName());
-
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(reportService.createReport(reportDTO, principal.getName()));
     }
 
     @GetMapping("/{id}")

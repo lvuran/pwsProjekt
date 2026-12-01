@@ -23,7 +23,8 @@ const AllNotificationsTable = ({ data }) => {
                           <h2>{n.title}</h2>
                           
                             {n.imagePath && (
-                              <img src={n.imagePath} alt="" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
+                              <img src={`http://localhost:8081/notification/images/${n.imagePath}`}
+    alt="Notification" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
                             )}
 
                             {n.posted && (

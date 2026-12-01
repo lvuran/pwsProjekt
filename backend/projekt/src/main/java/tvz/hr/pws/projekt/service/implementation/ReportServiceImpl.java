@@ -61,6 +61,30 @@ public class ReportServiceImpl implements ReportService {
         return Boolean.TRUE;
     }
 
+
+    @Override
+    public Boolean guestReport(ReportDTO reportDTO) {
+        Report report = new Report();
+        report.setType(reportDTO.getType());
+        report.setDescription(reportDTO.getDescription());
+        report.setPlace(reportDTO.getPlace());
+        report.setUser(null);
+        report.setPosted(LocalDateTime.now());
+        report.setActive(true);
+        report.setAddress(reportDTO.getAddress());
+        report.setX(reportDTO.getX());
+        report.setY(reportDTO.getY());
+        reportRepository.save(report);
+        logsService.save(
+                "INFO",
+                "PostService",
+                "Nova prijava ."
+                        + ", Opis=" + report.getDescription(),
+                null
+        );
+        return Boolean.TRUE;
+    }
+
     @Override
     public ReportDTO fetchReportById(Long reportId) {
         try {
@@ -165,16 +189,30 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private ReportDTO mapDTO(Report report) {
-        return new ReportDTO(
-                report.getId(),
-                report.getType(),
-                report.getPlace(),
-                report.getDescription(),
-                report.getPosted(),
-                report.getActive(),
-                report.getUser().getId(),
-                report.getAddress(),
-                report.getX(),
-                report.getY());
+        if (report.getUser() != null ) {
+            return new ReportDTO(
+                    report.getId(),
+                    report.getType(),
+                    report.getPlace(),
+                    report.getDescription(),
+                    report.getPosted(),
+                    report.getActive(),
+                    report.getUser().getId(),
+                    report.getAddress(),
+                    report.getX(),
+                    report.getY());
+        } else {
+            return new ReportDTO(
+                    report.getId(),
+                    report.getType(),
+                    report.getPlace(),
+                    report.getDescription(),
+                    report.getPosted(),
+                    report.getActive(),
+                    null,
+                    report.getAddress(),
+                    report.getX(),
+                    report.getY());
+        }
     }
 }

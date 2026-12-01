@@ -18,6 +18,11 @@ import tvz.hr.pws.projekt.service.UserService;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
 @RestController
 @RequestMapping("/logs")
 public class LogsController {
@@ -28,9 +33,23 @@ public class LogsController {
         this.logsService = logsService;
     }
 
-    @GetMapping("/all")
+  /*  @GetMapping("/all")
     @Secured({"ROLE_ADMIN"})
     public ResponseEntity<List<AppLog>> getLogs(){
         return ResponseEntity.ok(logsService.getAll());
+    }
+*/
+    @GetMapping("/all")
+    public ResponseEntity<Page<AppLog>> getAllLogs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "timestamp")
+        );
+
+        return ResponseEntity.ok(logsService.getAllLogs(pageable));
     }
 }

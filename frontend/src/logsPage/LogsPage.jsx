@@ -19,7 +19,7 @@ function LogsPage() {
   const [dateFromInput, setDateFromInput] = useState("");
   const [dateToInput, setDateToInput] = useState("");
 
-  const [filters, setFilters] = useState({ username: "", action: "", dateFrom: "", dateTo: "" });
+  const [filters, setFilters] = useState({ level: "", action: "", dateFrom: "", dateTo: "" });
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -29,13 +29,15 @@ function LogsPage() {
           params: {
             page: page - 1,
             size: PAGE_SIZE,
-            username: filters.username,
+            level: filters.level,
             action: filters.action,
             dateFrom: filters.dateFrom || undefined,
             dateTo: filters.dateTo || undefined,
           },
           withCredentials: true,
+          
         });
+        console.log("API RESPONSE:", res.data);
         setLogs(res.data.content);
         setTotalPages(Math.max(1, res.data.totalPages));
         setError("");
@@ -51,7 +53,7 @@ function LogsPage() {
 
   const search = () => {
     setFilters({
-      username: usernameInput.trim(),
+      level: usernameInput.trim(),
       action: actionInput.trim(),
       dateFrom: dateFromInput,
       dateTo: dateToInput,
@@ -64,7 +66,7 @@ function LogsPage() {
     setActionInput("");
     setDateFromInput("");
     setDateToInput("");
-    setFilters({ username: "", action: "", dateFrom: "", dateTo: "" });
+    setFilters({ level: "", action: "", dateFrom: "", dateTo: "" });
     setPage(1);
   };
 
@@ -78,8 +80,8 @@ function LogsPage() {
           <div className="card-body">
             <div className="row g-3">
               <div className="col-md-3">
-                <label htmlFor="username" className="form-label">Korisničko ime</label>
-                <input type="text" id="username" className="form-control"
+                <label htmlFor="level" className="form-label">Korisničko ime</label>
+                <input type="text" id="level" className="form-control"
                   value={usernameInput} onChange={(e) => setUsernameInput(e.target.value)} />
               </div>
               <div className="col-md-3">

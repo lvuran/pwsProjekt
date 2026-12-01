@@ -8,6 +8,7 @@ import java.util.List;
 public interface ReportService {
 
     Boolean createReport(ReportDTO reportDTO, String username);
+    Boolean guestReport(ReportDTO reportDTO);
     ReportDTO fetchReportById(Long reportId);
     Boolean updateReport(ReportDTO report);
     Boolean deleteReport(Long id);
