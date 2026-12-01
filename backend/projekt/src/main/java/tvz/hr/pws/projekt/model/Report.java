@@ -32,7 +32,7 @@ public class Report {
     private Boolean active;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "APPUSER_ID", nullable = false)
+    @JoinColumn(name = "APPUSER_ID", nullable = true)
     private AppUser user;
 
     @Column

@@ -1,7 +1,9 @@
 package tvz.hr.pws.projekt.service.implementation;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Notification;
@@ -15,6 +17,11 @@ import tvz.hr.pws.projekt.service.LogsService;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +34,10 @@ public class NotificationServiceImpl implements NotificationService {
     private final LogsService logsService;
     private final UserService userService;
 
+    @Value("${image.directory:C:/Users/lejla/Documents/faks/web/pwsProjekt/images}")
+    private String imageDirectory;
+
+
     public NotificationServiceImpl(NotificationRepository notificationRepository, NotificationCategoryRepository notificationCategoryRepository, UserRepository userRepository, LogsService logsService, UserService userService) {
         this.notificationRepository = notificationRepository;
         this.notificationCategoryRepository = notificationCategoryRepository;
@@ -37,7 +48,7 @@ public class NotificationServiceImpl implements NotificationService {
 
 
     @Override
-    public Boolean createNotification(NotificationDTO notificationDTO, String name) {
+    public Long createNotification(NotificationDTO notificationDTO, String name) {
         Notification notification = new Notification();
         notification.setTitle(notificationDTO.getTitle());
         notification.setDescription(notificationDTO.getDescription());
@@ -49,7 +60,6 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setCategory(category);
 
         notification.setState(notificationDTO.getState());
-        notificationRepository.save(notification);
         logsService.save(
                 "INFO",
                 "PostService",
@@ -58,7 +68,9 @@ public class NotificationServiceImpl implements NotificationService {
                         + ", Naslov=" + notification.getTitle(),
                 null
         );
-        return Boolean.TRUE;
+        return notificationRepository.save(notification).getId();
+
+
     }
 
     @Override
@@ -77,7 +89,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public Boolean updateNotification(NotificationDTO notification) {
+    public Long updateNotification(NotificationDTO notification) {
         try {
             Notification notification1 = notificationRepository.findById(notification.getId()).orElseThrow(()-> new RuntimeException("Obavijest nije pronađena"));
             notification1.setPosted(LocalDateTime.now());
@@ -85,14 +97,22 @@ public class NotificationServiceImpl implements NotificationService {
             notification1.setDescription(notification.getDescription());}
             if (notification.getTitle()!= null) {
             notification1.setTitle(notification.getTitle());}
+            if (notification.getCategory()!=null) {
+                NotificationCategory category =  notificationCategoryRepository.findByName(notification.getCategory());
+                notification1.setCategory(category);
+            }
+            if(notification.getState()!= null) {
+                notification1.setState(notification.getState());
+            }
+
             notificationRepository.save(notification1);
-            return Boolean.TRUE;
+            return notification.getId();
         } catch (Exception e){
             logsService.save("ERROR",
                     "PostService",
                     e.getMessage(),
                     ExceptionUtils.getStackTrace(e));
-            return Boolean.FALSE;
+            return null;
         }
 
     }
@@ -166,6 +186,56 @@ public class NotificationServiceImpl implements NotificationService {
 
         notificationCategoryRepository.delete(notification);
         return Boolean.TRUE;
+    }
+
+    @Override
+    public String uploadNotificationImage(Long notificationId, MultipartFile file) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Path uploadPath = Paths.get(imageDirectory);
+        try {
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+
+            String fileName = "notification_" + notificationId + "_" + file.getOriginalFilename();
+            Path filePath = uploadPath.resolve(fileName);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            notification.setImagePath(fileName);
+            notificationRepository.save(notification);
+
+            return fileName;
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to upload image: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public String updateNotificationImage(Long notificationId, MultipartFile file) {
+        deleteNotificationImage(notificationId);
+        return uploadNotificationImage(notificationId, file);
+    }
+
+    @Override
+    public Boolean deleteNotificationImage(Long userId) {
+        Notification notification = notificationRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+
+        if (notification.getImagePath() != null) {
+            Path imagePath = Paths.get(imageDirectory).resolve(notification.getImagePath());
+            try {
+                Files.deleteIfExists(imagePath);
+                notification.setImagePath(null);
+                notificationRepository.save(notification);
+                return Boolean.TRUE;
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to delete image: " + e.getMessage());
+
+            }
+        }
+        return Boolean.FALSE;
     }
 
 

@@ -11,7 +11,8 @@ function NotificationPage() {
   const navigate = useNavigate();
   const { id } = useParams();          // undefined when creating a new notification
   const isEdit = id !== undefined;
-
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [imagePath, setImagePath] = useState("");
@@ -61,30 +62,40 @@ function NotificationPage() {
     fetchNotification();
   }, [id]);
 
-  // uploads the chosen image and keeps its URL in imagePath
-  const uploadImage = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
+  const uploadImage = async (notificationId, file, isUpdating) => {
     const formData = new FormData();
     formData.append("file", file);
 
-    setUploading(true);
-    try {
-      const res = await axios.post("http://localhost:8081/notification/images", formData, { withCredentials: true });
-      setImagePath(res.data.url);
-    } catch (err) {
-      console.error("Greška kod učitavanja slike: ", err);
-      setError("Slika nije učitana.");
-    } finally {
-      setUploading(false);
+    const method = isUpdating ? "put" : "post";
+
+    const response = await axios({
+        method,
+        url: `http://localhost:8081/notification/${notificationId}/image`,
+        data: formData,
+        withCredentials: true
+    });
+
+    return response.data;
+};
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        setError("Odabrana datoteka mora biti slika.");
+        return;
     }
-  };
+
+    setSelectedFile(file);
+    setImagePreview(URL.createObjectURL(file));
+    setError("");
+};
 
   const typeValid = type !== "";
   const descriptionValid = stripHtml(description).trim() !== "" || description.includes("<img");
   const titleValid = title.trim() !== "";
-  const imagePathValid = isEdit || imagePath.trim() !== "";
+  const imagePathValid = isEdit || selectedFile !== null;
 
   const isFormValid = () => {
     return typeValid && descriptionValid && titleValid ;
@@ -111,12 +122,29 @@ function NotificationPage() {
 
     try {
       console.log(notificationDTO);
+       let notificationId;
       if (isEdit) {
-        console.log("molim");
+        
         await axios.patch(`http://localhost:8081/notification/update`, notificationDTO, { withCredentials: true }); //update obavijesti
+     
+        notificationId = id;
       } else {
-        await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
-      }
+         const response = await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
+     console.log("ovotu");
+         console.log(response.data);
+         notificationId = response.data;
+        }
+      console.log(notificationId);
+
+         if (selectedFile) {
+          console.log("upload image");
+            await uploadImage(
+                notificationId,
+                selectedFile,
+                isEdit && Boolean(imagePath)
+            );
+        }
+
       navigate("/homePage/editor");
     } catch (e) {
       console.error("Greška u spremanju obavijesti: ", e);
@@ -175,20 +203,38 @@ function NotificationPage() {
           {submitted && !titleValid && <div className="invalid-feedback">Naslov je obavezan.</div>}
         </div>
 
-        <div className="mb-3">
-          <label htmlFor="image" className="form-label">Slika</label>
-          <input
-            type="file"
-            id="image"
-            accept="image/png, image/jpeg, image/gif, image/webp"
-            className={`form-control ${submitted ? (imagePathValid ? "is-valid" : "is-invalid") : ""}`}
-            onChange={uploadImage} />
-          {submitted && !imagePathValid && <div className="invalid-feedback">Slika je obavezna.</div>}
-          {uploading && <p className="text-muted mt-2">Učitavanje slike...</p>}
-          {imagePath && (
-            <img src={imagePath} alt="Pregled" className="mt-2" style={{ maxWidth: "300px", maxHeight: "200px" }} />
-          )}
-        </div>
+       <div className="mb-3">
+    <label htmlFor="image" className="form-label">
+        Slika
+    </label>
+
+    <input
+        type="file"
+        id="image"
+        accept="image/png, image/jpeg, image/gif, image/webp"
+        className="form-control"
+        onChange={handleImageChange}
+    />
+
+    {imagePreview && (
+        <img
+            src={imagePreview}
+            alt="Pregled"
+            className="mt-2"
+            style={{
+                maxWidth: "300px",
+                maxHeight: "200px",
+                objectFit: "contain"
+            }}
+        />
+    )}
+
+    {!selectedFile && imagePath && (
+        <p className="text-muted mt-2">
+            Postojeća slika: {imagePath}
+        </p>
+    )}
+</div>
 
         <div className="mb-3">
           <label className="form-label">Opis</label>

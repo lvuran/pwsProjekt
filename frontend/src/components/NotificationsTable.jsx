@@ -30,9 +30,12 @@ const NotificationsTable = ({ data, onEdit, onDelete }) => {
               <tr key={n.id}>
                 <td>
                   {n.imagePath && (
-                    <img src={n.imagePath} alt="" style={{ width: "60px", height: "40px", objectFit: "cover" }} />
+                    <img src={`http://localhost:8081/notification/images/${n.imagePath}`} alt="Notification" style={{ width: "60px", height: "40px", objectFit: "cover" }} />
                   )}
                 </td>
+
+
+
                 <td>{n.title}</td>
                 <td>{n.category}</td>
                 <td>{preview}</td>

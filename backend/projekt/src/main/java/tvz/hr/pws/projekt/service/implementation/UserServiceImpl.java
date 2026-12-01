@@ -178,6 +178,15 @@ public class UserServiceImpl implements UserService {
         return Boolean.TRUE;
     }
 
+    @Override
+    public Boolean checkUsername(String name) {
+        Optional<AppUser> user =  userRepository.findByUsername(name);
+        if (user.isPresent()) {
+            return Boolean.FALSE;
+        }
+        return Boolean.TRUE;
+    }
+
     private List<HelpType> mapHelpTypes(List<String> helpTypes) {
         List<HelpType> list = new ArrayList<HelpType>();
         for (String help : helpTypes) {

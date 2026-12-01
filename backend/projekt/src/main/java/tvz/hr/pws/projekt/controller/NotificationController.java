@@ -3,8 +3,14 @@ package tvz.hr.pws.projekt.controller;
 
 import org.apache.coyote.Response;
 import org.aspectj.weaver.ast.Not;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
 import tvz.hr.pws.projekt.dto.NotificationDTO;
 import tvz.hr.pws.projekt.dto.ReportDTO;
@@ -13,6 +19,9 @@ import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 import tvz.hr.pws.projekt.service.NotificationService;
 import tvz.hr.pws.projekt.service.UserService;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.List;
 
@@ -26,7 +35,7 @@ public class NotificationController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Boolean> create(@RequestBody NotificationDTO notificationDTO, Principal principal) {
+    public ResponseEntity<Long> create(@RequestBody NotificationDTO notificationDTO, Principal principal) {
         return ResponseEntity.ok(notificationService.createNotification(notificationDTO, principal.getName()));
     }
 
@@ -36,7 +45,7 @@ public class NotificationController {
     }
 
     @PatchMapping("/edit")
-    public ResponseEntity<Boolean> editNotification(@RequestBody NotificationDTO notificationDTO) {
+    public ResponseEntity<Long> editNotification(@RequestBody NotificationDTO notificationDTO) {
         return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
     }
 
@@ -56,7 +65,7 @@ public class NotificationController {
     }
 
     @PatchMapping("/update")
-    public ResponseEntity<Boolean> updateNotification (@RequestBody NotificationDTO notificationDTO) {
+    public ResponseEntity<Long> updateNotification (@RequestBody NotificationDTO notificationDTO) {
         return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
     }
 
@@ -81,9 +90,56 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.deleteCategory(category));
     }
 
-    @PostMapping("/images")
-    public ResponseEntity<Boolean> image(){
-        return ResponseEntity.ok(Boolean.TRUE);
+    @PostMapping("/{notificationId}/image")
+    public ResponseEntity<String> uploadNotificationImage(
+            @PathVariable Long notificationId,
+            @RequestParam("file") MultipartFile file) {
+
+        return ResponseEntity.ok(
+                notificationService.uploadNotificationImage(notificationId, file)
+        );
+    }
+
+    @PutMapping("/{notificationId}/image")
+    public ResponseEntity<String> updateNotificationImage(
+            @PathVariable Long notificationId,
+            @RequestParam("file") MultipartFile file) {
+
+        return ResponseEntity.ok(
+                notificationService.updateNotificationImage(notificationId, file)
+        );
+    }
+
+    @DeleteMapping("/{notificationId}/image")
+    public ResponseEntity<Boolean> deleteNotificationImage(
+            @PathVariable Long notificationId) {
+
+        return ResponseEntity.ok(
+                notificationService.deleteNotificationImage(notificationId)
+        );
+    }
+
+
+    @Value("${image.directory:C:/Users/lejla/Documents/faks/web/pwsProjekt/images}")
+    private String imageDirectory;
+
+
+    @GetMapping("/images/{fileName}")
+    public ResponseEntity<Resource> getImage(@PathVariable String fileName)
+            throws IOException {
+
+        Path path = Paths.get(imageDirectory).resolve(fileName).normalize();
+
+        Resource resource = new UrlResource(path.toUri());
+
+        if (!resource.exists() || !resource.isReadable()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaTypeFactory.getMediaType(resource)
+                        .orElse(MediaType.APPLICATION_OCTET_STREAM))
+                .body(resource);
     }
 
 }

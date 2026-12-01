@@ -88,9 +88,9 @@ public class AppUserController {
         return ResponseEntity.ok(userService.findAll());
     }
 
-    @GetMapping("/username-available")
-    public ResponseEntity<Boolean> usernameCheck( @RequestBody String username) {
-        return ResponseEntity.ok( Boolean.TRUE);
+    @PostMapping("/username-available/{username}")
+    public ResponseEntity<Boolean> usernameCheck(@PathVariable("username") String username) {
+        return ResponseEntity.ok(userService.checkUsername(username));
     }
 
 
