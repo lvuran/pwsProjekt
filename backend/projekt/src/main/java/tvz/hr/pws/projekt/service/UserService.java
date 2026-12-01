@@ -17,5 +17,7 @@ public interface UserService {
     Boolean update(AppUserDTO user, String name);
     Boolean checkUsername(String name);
     Boolean delete(String name);
+    Boolean adminDelete(Long id);
     Boolean checkMail(String name);
+    Boolean changeRole(Long id, Role role);
 }

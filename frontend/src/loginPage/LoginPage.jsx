@@ -132,18 +132,13 @@ function LoginPage(){
 
     </div>
 
-       
-   <button
-      onClick={handleGoogleLogin}
-      className="btn btn-light border d-flex align-items-center mx-auto px-4 py-2"
-      style={{ maxWidth: "300px" }}
-   >
-      <img
-         src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-         alt="Google logo"
-         style={{ width: "20px", height: "20px", marginRight: "10px" }} />
-      <span className="fw-medium">Prijavi se sa Google računom</span>
-   </button>
+    <div className="row">
+                    <div className="col-md-12 text-center">
+                        Ova stranica nudi Vam usluge pregleda prijavljenih katastrofa, prijave vlastitih katastrofa, te pregled svih obavijesti. Za prijavu vlastitih katastrofa i pregled obavijesti potrebno je imati korisnički račun. Ukoliko ga nemate, možete se registrirati ili prijaviti katastrofu bez profila.
+                        Kao prijavljeni korisnik imate mogućnost uređivanja i brisanja vlastitih prijava, te traženje humanitarne pomoći od odobrenih organizacija.
+                        U navigaciji na vrhu ili na lijevoj strani ekrana možete pronaći linkove za kretanje po web aplikaciji.
+                    </div>
+                </div>
         </>
     );
 

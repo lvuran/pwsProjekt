@@ -24,7 +24,7 @@ const AllNotificationsTable = ({ data }) => {
                           
                             {n.imagePath && (
                               <img src={`http://localhost:8081/notification/images/${n.imagePath}`}
-    alt="Notification" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
+    alt="Notification" style={{objectFit: "cover" , width: "15%", height: "auto"}} />
                             )}
 
                             {n.posted && (
@@ -36,6 +36,7 @@ const AllNotificationsTable = ({ data }) => {
                         <p>Kategorija: {n.category}</p>
                         <p>{text}</p>
                         <p>Autor: {n.userName}</p>
+                        <p>Objavljeno: {new Date(n.time).toLocaleString("hr-HR")}</p>
 
 
                     </article>

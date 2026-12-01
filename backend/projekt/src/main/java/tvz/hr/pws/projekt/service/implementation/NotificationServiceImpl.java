@@ -256,7 +256,8 @@ public class NotificationServiceImpl implements NotificationService {
                 notification.getImagePath(),
 
                 notification.getCategory().getName(),
-                notification.getState());
+                notification.getState(),
+                notification.getPosted());
         } else {
             return new NotificationDTO(
                     notification.getId(),
@@ -267,6 +268,7 @@ public class NotificationServiceImpl implements NotificationService {
                     notification.getImagePath(),
 
                     notification.getCategory().getName(),
-                    notification.getState());
+                    notification.getState(),
+                    notification.getPosted());
         }}
 }

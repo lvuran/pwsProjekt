@@ -33,12 +33,7 @@ public class LogsController {
         this.logsService = logsService;
     }
 
-  /*  @GetMapping("/all")
-    @Secured({"ROLE_ADMIN"})
-    public ResponseEntity<List<AppLog>> getLogs(){
-        return ResponseEntity.ok(logsService.getAll());
-    }
-*/
+  @Secured({"ROLE_ADMIN"})
     @GetMapping("/all")
     public ResponseEntity<Page<AppLog>> getAllLogs(
             @RequestParam(defaultValue = "0") int page,

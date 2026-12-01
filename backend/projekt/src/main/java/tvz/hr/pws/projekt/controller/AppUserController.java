@@ -46,7 +46,7 @@ public class AppUserController {
         return ResponseEntity.ok(userService.humanitarianRegister(dto.getUser(), dto.getPassword(), dto.getHelpTypes()));
     }
 
-    //DODATI ROLE ADMIN LOGIN
+
     @PostMapping("/register/admin")
     public ResponseEntity<Boolean> registerAdmin(@RequestBody RegistrationDTO dto) {
         return ResponseEntity.ok(Boolean.TRUE);//userService.humanitarianRegister(dto.getUser(), dto.getPassword()));
@@ -72,6 +72,7 @@ public class AppUserController {
         return ResponseEntity.ok(userService.findByUsername(principal.getName()));
     }
 
+    @Secured({"ROLE_ADMIN"})
     @GetMapping("/all")
     public ResponseEntity<List<AppUserDTO>> getAllUsers() {
         return ResponseEntity.ok(userService.findAll());
@@ -90,6 +91,18 @@ public class AppUserController {
     @DeleteMapping("/delete")
     public ResponseEntity<Boolean> deleteUser(Principal principal) {
         return ResponseEntity.ok(userService.delete(principal.getName()));
+    }
+
+    @Secured({"ROLE_ADMIN"})
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Boolean> adminDeleteUser(@PathVariable("id") Long id){
+        return ResponseEntity.ok(userService.adminDelete(id));
+    }
+
+    @Secured({"ROLE_ADMIN"})
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<Boolean> changeRole(@PathVariable("id") Long id, @RequestBody RoleDTO role){
+        return ResponseEntity.ok(userService.changeRole(id, role.getRole()));
     }
 
 }

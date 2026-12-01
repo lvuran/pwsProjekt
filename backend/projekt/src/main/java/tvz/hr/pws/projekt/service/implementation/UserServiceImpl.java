@@ -178,8 +178,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Boolean changeRole(Long id, Role role) {
+        Optional<AppUser> user = userRepository.findById(id);
+        if (user.isPresent()) {
+            user.get().setRole(role);
+            userRepository.save(user.get());
+        }
+        return true;
+    }
+
+    @Override
     public Boolean delete(String name) {
         Optional<AppUser> user = userRepository.findByUsername(name);
+        user.ifPresent(userRepository::delete);
+        return true;
+    }
+
+    @Override
+    public Boolean adminDelete(Long id) {
+        Optional<AppUser> user = userRepository.findById(id);
         user.ifPresent(userRepository::delete);
         return true;
     }

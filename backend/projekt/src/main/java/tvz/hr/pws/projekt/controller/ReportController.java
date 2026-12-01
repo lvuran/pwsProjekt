@@ -1,6 +1,7 @@
 package tvz.hr.pws.projekt.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 import tvz.hr.pws.projekt.dto.ReportDTO;
@@ -39,11 +40,13 @@ public class ReportController {
         return ResponseEntity.ok(reportService.fetchReportById(id));
     }
 
+    @Secured({"ROLE_USER"})
     @PatchMapping("/update")
     public ResponseEntity<Boolean> updateReport (@RequestBody ReportDTO reportDTO) {
         return ResponseEntity.ok(reportService.updateReport(reportDTO));
     }
 
+    @Secured({"ROLE_USER"})
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Boolean> deleteReport (@PathVariable("id") Long id) {
         return ResponseEntity.ok(reportService.deleteReport(id));
@@ -59,6 +62,7 @@ public class ReportController {
         return ResponseEntity.ok(reportService.getAllReports());
     }
 
+    @Secured({"ROLE_USER"})
     @GetMapping("/user")
     public ResponseEntity<List<ReportDTO>> getRequestByUser (Principal principal) {
         return ResponseEntity.ok(reportService.getAllReportsByUser(principal.getName()));

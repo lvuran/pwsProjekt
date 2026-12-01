@@ -76,36 +76,6 @@ function LogsPage() {
       <div className="container mt-4 mb-4">
         <h2 className="mb-4">Logs</h2>
 
-        <div className="card shadow-sm mb-3">
-          <div className="card-body">
-            <div className="row g-3">
-              <div className="col-md-3">
-                <label htmlFor="level" className="form-label">Korisničko ime</label>
-                <input type="text" id="level" className="form-control"
-                  value={usernameInput} onChange={(e) => setUsernameInput(e.target.value)} />
-              </div>
-              <div className="col-md-3">
-                <label htmlFor="action" className="form-label">Akcija</label>
-                <input type="text" id="action" className="form-control"
-                  value={actionInput} onChange={(e) => setActionInput(e.target.value)} />
-              </div>
-              <div className="col-md-2">
-                <label htmlFor="dateFrom" className="form-label">Od</label>
-                <input type="date" id="dateFrom" className="form-control"
-                  value={dateFromInput} onChange={(e) => setDateFromInput(e.target.value)} />
-              </div>
-              <div className="col-md-2">
-                <label htmlFor="dateTo" className="form-label">Do</label>
-                <input type="date" id="dateTo" className="form-control"
-                  value={dateToInput} onChange={(e) => setDateToInput(e.target.value)} />
-              </div>
-              <div className="col-md-2 d-flex align-items-end">
-                <button className="btn btn-primary me-2" onClick={() => search()}>Traži</button>
-                <button className="btn btn-secondary" onClick={() => clearFilters()}>Očisti</button>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {error && <div className="alert alert-danger">{error}</div>}
         {loading && <p>Učitavanje...</p>}
