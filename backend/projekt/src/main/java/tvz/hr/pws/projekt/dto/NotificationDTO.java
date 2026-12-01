@@ -3,6 +3,8 @@ package tvz.hr.pws.projekt.dto;
 import tvz.hr.pws.projekt.model.enumereation.NotificationState;
 import tvz.hr.pws.projekt.model.enumereation.Type;
 
+import java.time.LocalDateTime;
+
 public class NotificationDTO {
 
     private Long id;//
@@ -14,17 +16,18 @@ public class NotificationDTO {
     private Type type;//
     private String category;
     private NotificationState state;
+    private LocalDateTime time;
 
-    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category, NotificationState state) {
+    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, String category, NotificationState state, LocalDateTime time) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.userId = userId;
         this.userName = userName;
         this.imagePath = imagePath;
-        this.type = type;
         this.category = category;
         this.state = state;
+        this.time = time;
     }
 
     public NotificationDTO() {
@@ -100,5 +103,13 @@ public class NotificationDTO {
 
     public void setState(NotificationState state) {
         this.state = state;
+    }
+
+    public LocalDateTime getTime() {
+        return time;
+    }
+
+    public void setTime(LocalDateTime time) {
+        this.time = time;
     }
 }

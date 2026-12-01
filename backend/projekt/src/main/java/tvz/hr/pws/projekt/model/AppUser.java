@@ -19,10 +19,10 @@ public class AppUser {
     @Column
     private String surname;
 
-    @Column
+    @Column(unique = true)
     private String email;
 
-    @Column
+    @Column(unique = true)
     private String username;
 
     @NotNull

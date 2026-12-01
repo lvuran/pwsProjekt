@@ -17,7 +17,10 @@ public class Request {
     private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "APPUSER_ID", nullable = false)
+    @JoinColumn(name = "APPUSER_ID", foreignKey = @ForeignKey(
+            foreignKeyDefinition =
+                    "FOREIGN KEY (APPUSER_ID) REFERENCES APPUSER(id) ON DELETE CASCADE"
+    ))
     private AppUser user;
 
     @ManyToOne(fetch = FetchType.EAGER)

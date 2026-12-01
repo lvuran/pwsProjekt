@@ -9,6 +9,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
@@ -34,6 +35,7 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PostMapping("/create")
     public ResponseEntity<Long> create(@RequestBody NotificationDTO notificationDTO, Principal principal) {
         return ResponseEntity.ok(notificationService.createNotification(notificationDTO, principal.getName()));
@@ -44,16 +46,19 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.fetchNotificationById(id));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PatchMapping("/edit")
     public ResponseEntity<Long> editNotification(@RequestBody NotificationDTO notificationDTO) {
         return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PatchMapping("/deactivate/{id}")
     public ResponseEntity<Boolean> deactivateNotification(@PathVariable("id") Long id) {
         return ResponseEntity.ok(notificationService.deactivateNotification(id));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Boolean> deleteNotification(@PathVariable("id") Long id) {
         return ResponseEntity.ok(notificationService.deleteNotification(id));
@@ -64,11 +69,13 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getAllNotifications());
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PatchMapping("/update")
     public ResponseEntity<Long> updateNotification (@RequestBody NotificationDTO notificationDTO) {
         return ResponseEntity.ok(notificationService.updateNotification(notificationDTO));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @GetMapping("/user")
     public ResponseEntity<List<NotificationDTO>> getNotificationByUser (Principal principal) {
         return ResponseEntity.ok(notificationService.getAllNotificationsByUser(principal.getName()));
@@ -80,16 +87,19 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getCategories());
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PostMapping("/category/create/{name}")
     public ResponseEntity<Boolean> saveCategory(@PathVariable("name") String category) {
         return ResponseEntity.ok(notificationService.saveCategory(category));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @DeleteMapping("/category/delete/{name}")
     public ResponseEntity<Boolean> deleteCategory(@PathVariable("name") String category) {
         return ResponseEntity.ok(notificationService.deleteCategory(category));
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PostMapping("/{notificationId}/image")
     public ResponseEntity<String> uploadNotificationImage(
             @PathVariable Long notificationId,
@@ -100,6 +110,7 @@ public class NotificationController {
         );
     }
 
+    @Secured({"ROLE_EDITOR"})
     @PutMapping("/{notificationId}/image")
     public ResponseEntity<String> updateNotificationImage(
             @PathVariable Long notificationId,
@@ -110,6 +121,7 @@ public class NotificationController {
         );
     }
 
+    @Secured({"ROLE_EDITOR"})
     @DeleteMapping("/{notificationId}/image")
     public ResponseEntity<Boolean> deleteNotificationImage(
             @PathVariable Long notificationId) {

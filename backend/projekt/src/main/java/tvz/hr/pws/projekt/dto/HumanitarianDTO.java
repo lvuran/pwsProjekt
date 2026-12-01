@@ -40,6 +40,15 @@ public class HumanitarianDTO {
     public HumanitarianDTO() {
     }
 
+
+    public Accepted getAccepted() {
+        return accepted;
+    }
+
+    public void setAccepted(Accepted accepted) {
+        this.accepted = accepted;
+    }
+
     public Long getId() {
         return id;
     }

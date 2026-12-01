@@ -246,6 +246,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private NotificationDTO mapDTO(Notification notification) {
+        if (notification.getUser() != null) {
         return new NotificationDTO(
                 notification.getId(),
                 notification.getTitle(),
@@ -253,8 +254,21 @@ public class NotificationServiceImpl implements NotificationService {
                 notification.getUser().getId(),
                 notification.getUser().getUsername(),
                 notification.getImagePath(),
-                notification.getType(),
+
                 notification.getCategory().getName(),
-                notification.getState());
-    }
+                notification.getState(),
+                notification.getPosted());
+        } else {
+            return new NotificationDTO(
+                    notification.getId(),
+                    notification.getTitle(),
+                    notification.getDescription(),
+                    null,
+                    null,
+                    notification.getImagePath(),
+
+                    notification.getCategory().getName(),
+                    notification.getState(),
+                    notification.getPosted());
+        }}
 }

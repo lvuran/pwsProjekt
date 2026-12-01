@@ -46,7 +46,7 @@ public class AppUserController {
         return ResponseEntity.ok(userService.humanitarianRegister(dto.getUser(), dto.getPassword(), dto.getHelpTypes()));
     }
 
-    //DODATI ROLE ADMIN LOGIN
+
     @PostMapping("/register/admin")
     public ResponseEntity<Boolean> registerAdmin(@RequestBody RegistrationDTO dto) {
         return ResponseEntity.ok(Boolean.TRUE);//userService.humanitarianRegister(dto.getUser(), dto.getPassword()));
@@ -70,19 +70,9 @@ public class AppUserController {
     public ResponseEntity<AppUserDTO> getCurrentUser(Principal principal) {
         if (principal == null) return ResponseEntity.status(401).build();
         return ResponseEntity.ok(userService.findByUsername(principal.getName()));
-    /*    return userRepository.findByUsername(principal.getName())
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-    */}
+    }
 
-    /*
-    //get user by name or surname separated by " "
-    @GetMapping("/find")
-    @Secured({"ROLE_ADMIN", "ROLE_LIBRARIAN"})
-    public ResponseEntity<List<AppUserDTO>> find(@RequestBody SearchDTO find){
-        return ResponseEntity.ok(userService.find(find.getSearch()));
-    }*/
-
+    @Secured({"ROLE_ADMIN"})
     @GetMapping("/all")
     public ResponseEntity<List<AppUserDTO>> getAllUsers() {
         return ResponseEntity.ok(userService.findAll());
@@ -93,11 +83,26 @@ public class AppUserController {
         return ResponseEntity.ok(userService.checkUsername(username));
     }
 
+    @PostMapping("/email-available/{email}")
+    public ResponseEntity<Boolean> mailCheck(@PathVariable("email") String email) {
+        return ResponseEntity.ok(userService.checkMail(email));
+    }
 
-    @PatchMapping("/role/change")
-    //@Secured({"ROLE_ADMIN", "ROLE_UNDECIDED"})
-    public ResponseEntity<Boolean> changeRole(@RequestBody RoleDTO newRole){
-        return ResponseEntity.ok(userService.changeUserRole(newRole));
+    @DeleteMapping("/delete")
+    public ResponseEntity<Boolean> deleteUser(Principal principal) {
+        return ResponseEntity.ok(userService.delete(principal.getName()));
+    }
+
+    @Secured({"ROLE_ADMIN"})
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Boolean> adminDeleteUser(@PathVariable("id") Long id){
+        return ResponseEntity.ok(userService.adminDelete(id));
+    }
+
+    @Secured({"ROLE_ADMIN"})
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<Boolean> changeRole(@PathVariable("id") Long id, @RequestBody RoleDTO role){
+        return ResponseEntity.ok(userService.changeRole(id, role.getRole()));
     }
 
 }

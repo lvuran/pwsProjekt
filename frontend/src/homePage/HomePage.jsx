@@ -125,13 +125,7 @@ function HomePage(){
                 <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
 
-                <div className="row">
-                    <div className="col-md-12 text-center">
-                        Ova stranica nudi Vam usluge pregleda prijavljenih katastrofa, prijave vlastitih katastrofa, te pregled svih obavijesti. Za prijavu vlastitih katastrofa i pregled obavijesti potrebno je imati korisnički račun. Ukoliko ga nemate, možete se registrirati ili prijaviti katastrofu bez profila.
-                        Kao prijavljeni korisnik imate mogućnost uređivanja i brisanja vlastitih prijava, te traženje humanitarne pomoći od odobrenih organizacija.
-                        U navigaciji na vrhu ili na lijevoj strani ekrana možete pronaći linkove za kretanje po web aplikaciji.
-                    </div>
-                </div>
+             
 
             </div>
 

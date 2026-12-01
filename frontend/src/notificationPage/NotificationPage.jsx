@@ -174,7 +174,6 @@ function NotificationPage() {
 
         {error && <div className="alert alert-danger">{error}</div>}
 
-//TYPE
         <div className="mb-3">
           <label htmlFor="type" className="form-label">Tip obavijesti</label>
           <select
@@ -241,8 +240,6 @@ function NotificationPage() {
           {submitted && !descriptionValid && <div className="text-danger mt-1">Opis je obavezan.</div>}
         </div>
 
-
-//STATUS
         {isEdit ? (
           <>
             <div className="mb-3">

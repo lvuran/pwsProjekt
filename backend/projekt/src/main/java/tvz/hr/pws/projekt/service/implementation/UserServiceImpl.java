@@ -160,31 +160,45 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AppUser loadCurrentUser() {
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
-            String email = oauthToken.getPrincipal().getAttribute("email");
-            return userRepository.findByEmail(email);
-        }
-        return null;
-    }
-
-    @Override
-    public Boolean changeUserRole(RoleDTO newRole) {
-        AppUser user = loadCurrentUser();
-        user.setRole(newRole.getRole());
-        userRepository.save(user);
-        return Boolean.TRUE;
-    }
-
-    @Override
     public Boolean checkUsername(String name) {
         Optional<AppUser> user =  userRepository.findByUsername(name);
         if (user.isPresent()) {
             return Boolean.FALSE;
         }
         return Boolean.TRUE;
+    }
+
+    @Override
+    public Boolean checkMail(String name) {
+        Optional<AppUser> user =  userRepository.findByEmail(name);
+        if (user.isPresent()) {
+            return Boolean.FALSE;
+        }
+        return Boolean.TRUE;
+    }
+
+    @Override
+    public Boolean changeRole(Long id, Role role) {
+        Optional<AppUser> user = userRepository.findById(id);
+        if (user.isPresent()) {
+            user.get().setRole(role);
+            userRepository.save(user.get());
+        }
+        return true;
+    }
+
+    @Override
+    public Boolean delete(String name) {
+        Optional<AppUser> user = userRepository.findByUsername(name);
+        user.ifPresent(userRepository::delete);
+        return true;
+    }
+
+    @Override
+    public Boolean adminDelete(Long id) {
+        Optional<AppUser> user = userRepository.findById(id);
+        user.ifPresent(userRepository::delete);
+        return true;
     }
 
     private List<HelpType> mapHelpTypes(List<String> helpTypes) {

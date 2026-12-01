@@ -48,26 +48,31 @@ public class HumanitarianController {
         return ResponseEntity.ok(humanitarianService.fetchHumanitarianById(id));
     }
 
+    @Secured({"ROLE_HUMANITARIAN"})
     @GetMapping("/accepted")
     public ResponseEntity<List<RequestDTO>> getAcceptedRequestByHumanitarian(Principal principal){
         return ResponseEntity.ok(humanitarianService.fetchAcceptedByHumanitarian(principal.getName()));
     }
 
+    @Secured({"ROLE_HUMANITARIAN"})
     @GetMapping("/incoming")
     public ResponseEntity<List<RequestDTO>> getIncomingByHumanitarian(Principal principal){
         return ResponseEntity.ok(humanitarianService.fetchIncomingByHumanitarian(principal.getName()));
     }
 
+    @Secured({"ROLE_ADMIN"})
     @PatchMapping("/status/accept/{id}")
     public ResponseEntity<Boolean> accept(@PathVariable("id") Long id) {
         return ResponseEntity.ok(humanitarianService.acceptHumanitarian(id));
     }
 
+    @Secured({"ROLE_ADMIN"})
     @PatchMapping("/status/reject/{id}")
     public ResponseEntity<Boolean> reject(@PathVariable("id") Long id) {
         return ResponseEntity.ok(humanitarianService.rejectHumanitarian(id));
     }
 
+    @Secured({"ROLE_ADMIN"})
     @GetMapping("/status/new")
     public ResponseEntity<List<HumanitarianDTO>> getAllNewHumanitarians() {
         return ResponseEntity.ok(humanitarianService.getAllNewHumanitarians());

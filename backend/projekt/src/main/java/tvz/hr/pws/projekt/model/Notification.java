@@ -28,10 +28,6 @@ public class Notification {
     @Column
     private Boolean active;
 
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    private Type type;
-
     @Column
     private String imagePath;
 
@@ -40,21 +36,23 @@ public class Notification {
     private NotificationCategory category;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "APPUSER_ID", nullable = false)
+    @JoinColumn(name = "APPUSER_ID", foreignKey = @ForeignKey(
+            foreignKeyDefinition =
+                    "FOREIGN KEY (APPUSER_ID) REFERENCES APPUSER(id) ON DELETE SET NULL"
+    ))
     private AppUser user;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     private NotificationState state;
 
-    public Notification(Long id, String title, String description, LocalDateTime posted, Boolean active, AppUser user, Type type, String imagePath, NotificationState state) {
+    public Notification(Long id, String title, String description, LocalDateTime posted, Boolean active, AppUser user, String imagePath, NotificationState state) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.posted = posted;
         this.active = active;
         this.user = user;
-        this.type = type;
         this.imagePath = imagePath;
         this.state = state;
     }
@@ -110,20 +108,12 @@ public class Notification {
         this.user = user;
     }
 
-    public Type getType() {
-        return type;
-    }
-
     public NotificationCategory getCategory() {
         return category;
     }
 
     public void setCategory(NotificationCategory category) {
         this.category = category;
-    }
-
-    public void setType(Type type) {
-        this.type = type;
     }
 
     public String getImagePath() {
