@@ -36,7 +36,7 @@
       fetchNotifications();
     }, []);
 
-    // only the notifications that match the selected status
+
     const filteredNotifications = useMemo(() => {
       if (statusFilter === "all") return notifications;
       return notifications.filter((n) => n.state === statusFilter);
@@ -52,7 +52,7 @@
 
       try {
         await axios.delete(`http://localhost:8081/notification/delete/${id}`, { withCredentials: true });  //brisanje obavijesti po id
-        setNotifications(notifications.filter((n) => n.id !== id));   // remove it from the screen
+        setNotifications(notifications.filter((n) => n.id !== id));
       } catch (e) {
         console.error("Greška kod brisanja: ", e);
         setError("Obavijest nije obrisana.");

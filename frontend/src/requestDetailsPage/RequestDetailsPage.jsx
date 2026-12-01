@@ -49,7 +49,7 @@ function RequestDetailsPage() {
     fetchRequest();
   }, [id]);
 
-  // runs one of the three actions, then goes back to the organization home page
+ 
   const runAction = async (action, call, errorMessage) => {
     setBusyAction(action);
     setError("");

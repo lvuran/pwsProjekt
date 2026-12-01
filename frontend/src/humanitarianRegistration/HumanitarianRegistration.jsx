@@ -6,7 +6,6 @@ import axios from "axios";
 
 const ROLE = "ROLE_HUMANITARIAN";
 
-// must match the names of the HelpType enum on the backend
 const HELP_TYPES = ["ZDRAVSTVENA", "SMJEŠTAJ", "NAMIRNICE"];
 
 function HumanitarianRegistrationPage() {
@@ -115,7 +114,7 @@ function HumanitarianRegistrationPage() {
             password: password,
         };
 
-        // matches RegistrationDTO: user, password, helpTypes
+
         const registrationDTO = {
             user: appUserDTO,
             password: passwordDTO,

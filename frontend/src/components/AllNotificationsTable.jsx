@@ -35,6 +35,7 @@ const AllNotificationsTable = ({ data }) => {
                         </div>
                         <p>Kategorija: {n.category}</p>
                         <p>{text}</p>
+                        <p>Autor: {n.userName}</p>
 
 
                     </article>

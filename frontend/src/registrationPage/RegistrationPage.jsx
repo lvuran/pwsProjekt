@@ -102,7 +102,7 @@ function RegistrationPage() {
             username: username.trim(),
             role: ROLE,
             address: address.trim(),
-            birthdate: birthdate,          // "yyyy-MM-dd"
+            birthdate: birthdate,
             phoneNum: phoneNum.trim(),
         };
         const passwordDTO = {

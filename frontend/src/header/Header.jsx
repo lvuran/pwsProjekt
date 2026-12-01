@@ -32,6 +32,7 @@ function Header(){
                 {hasRole("ROLE_ADMIN") &&<Link to="/logs">Logovi</Link>}
                 {user && <Link to="/profilePage">Profil</Link>}
                 {!user && <Link to="/loginPage">Prijava</Link>}
+                <Link to="/information">O projektu</Link>
             </nav>
 
             <span className="openButton" onClick={openNav}>&#9776;</span>

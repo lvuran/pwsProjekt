@@ -46,6 +46,8 @@ function PostPage() {
             className="post-content"
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.description) }}
           />
+
+          {post.posted && <p className="text-muted">{new Date(post.posted).toLocaleString("hr-HR")}</p>}
         </div>
       </div>
         
