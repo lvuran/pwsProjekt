@@ -15,7 +15,7 @@ public interface UserService {
     AppUserDTO findByUsername(String username);
     List<AppUserDTO> findAll();
     Boolean update(AppUserDTO user, String name);
-    AppUser loadCurrentUser();
-    Boolean changeUserRole(RoleDTO newRole);
     Boolean checkUsername(String name);
+    Boolean delete(String name);
+    Boolean checkMail(String name);
 }

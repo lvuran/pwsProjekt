@@ -32,7 +32,10 @@ public class Report {
     private Boolean active;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "APPUSER_ID", nullable = true)
+    @JoinColumn(name = "APPUSER_ID", foreignKey = @ForeignKey(
+            foreignKeyDefinition =
+                    "FOREIGN KEY (APPUSER_ID) REFERENCES APPUSER(id) ON DELETE SET NULL"
+    ))
     private AppUser user;
 
     @Column

@@ -112,7 +112,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Boolean deleteRequest(Long id) {
         try {
-            AppUser user = userService.loadCurrentUser();
             Request request = requestRepository.findById(id).orElseThrow(()-> new RuntimeException("request nije pronadena" + id));
             requestRepository.delete(request);
             return Boolean.TRUE;

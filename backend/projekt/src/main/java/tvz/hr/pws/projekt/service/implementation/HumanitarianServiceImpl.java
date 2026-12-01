@@ -9,7 +9,7 @@ import tvz.hr.pws.projekt.dto.RequestDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Humanitarian;
 import tvz.hr.pws.projekt.model.Request;
-import tvz.hr.pws.projekt.model.Stock;
+
 import tvz.hr.pws.projekt.model.enumereation.Accepted;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
 import tvz.hr.pws.projekt.repository.HumanitarianRepository;
@@ -43,8 +43,10 @@ public class HumanitarianServiceImpl implements HumanitarianService {
 
     @Override
     public List<HumanitarianDTO> getAllHumanitarians() {
-        return mapDtos(humanitarianRepository.findAll());
 
+        List<Humanitarian> humanitarians = humanitarianRepository.findAll();
+        humanitarians = humanitarians.stream().filter(h -> h.getAccepted().equals(Accepted.ACCEPTED)).toList();
+        return mapDtos(humanitarians);
     }
 
     @Override
@@ -124,6 +126,7 @@ public class HumanitarianServiceImpl implements HumanitarianService {
     public Boolean acceptHumanitarian(Long id) {
         Humanitarian humanitarian = humanitarianRepository.findById(id).orElseThrow(()-> new RuntimeException("Humanitarian not found"));
         humanitarian.setAccepted(Accepted.ACCEPTED);
+        humanitarianRepository.save(humanitarian);
         return Boolean.TRUE;
     }
 
@@ -131,6 +134,7 @@ public class HumanitarianServiceImpl implements HumanitarianService {
     public Boolean rejectHumanitarian(Long id) {
         Humanitarian humanitarian = humanitarianRepository.findById(id).orElseThrow(()-> new RuntimeException("Humanitarian not found"));
         humanitarian.setAccepted(Accepted.REJECTED);
+        humanitarianRepository.save(humanitarian);
         return Boolean.TRUE;
     }
 

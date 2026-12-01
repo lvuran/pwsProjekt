@@ -18,7 +18,7 @@ function RegistrationPage() {
     const [phoneNum, setPhoneNum] = useState("");
     const [password, setPassword] = useState("");
     const [password2, setPassword2] = useState("");
-
+ const [emailTaken, setEmailTaken] = useState(false)
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [usernameTaken, setUsernameTaken] = useState(false);
@@ -35,6 +35,7 @@ function RegistrationPage() {
             emailValid &&
             username.trim() !== "" &&
             !usernameTaken &&
+            !emailTaken &&
             address.trim() !== "" &&
             birthdateValid &&
             phoneNum.trim() !== "" &&
@@ -64,7 +65,27 @@ function RegistrationPage() {
         console.error("Error checking username:", err);
     }
 };
+  const checkEmail = async () => {
+    const value = email.trim();
 
+    if (value === "") {
+        setEmailTaken(false);
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            `http://localhost:8081/user/email-available/${email}`, {},
+            { withCredentials: true }
+        );
+
+        // Backend returns false if mail is taken
+        setEmailTaken(response.data === false);
+
+    } catch (err) {
+        console.error("Error checking mail:", err);
+    }
+};
     const Register = async (e) => {
         e.preventDefault();
         setSubmitted(true);
@@ -149,12 +170,25 @@ function RegistrationPage() {
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
                             <label htmlFor="email" className="form-label">Email:</label>
-                            <input
-                                type="email"
-                                className={`form-control ${submitted ? (emailValid ? "is-valid" : "is-invalid") : ""}`}
-                                id="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)} />
+                                              <input
+    type="email"
+    className={`form-control ${
+        submitted
+            ? (emailValid && !emailTaken ? "is-valid" : "is-invalid")
+            : (emailTaken ? "is-invalid" : "")
+    }`}
+    id="email"
+    value={email}
+    onChange={(e) => {
+        setEmail(e.target.value);
+        setEmailTaken(false);
+    }}
+    onBlur={checkEmail}
+/> {emailTaken && (
+    <div className="invalid-feedback">
+        Email je već zauzet.
+    </div>
+)}
                             {submitted && email.trim() === "" && <div className="invalid-feedback">Email je obavezan.</div>}
                             {submitted && email.trim() !== "" && !emailValid && <div className="invalid-feedback">Unesite ispravan email.</div>}
                         </div>

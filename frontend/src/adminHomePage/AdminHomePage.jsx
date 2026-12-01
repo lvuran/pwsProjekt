@@ -43,6 +43,7 @@ function AdminHomePage() {
     setBusyId(id);
     setError("");
     try {
+      console.log("tu")
       await axios.patch(`http://localhost:8081/humanitarian/status/accept/${id}`, {}, { withCredentials: true });  //odobravanje organizacije
       setOrganizations(organizations.filter((o) => o.id !== id));
     } catch (e) {

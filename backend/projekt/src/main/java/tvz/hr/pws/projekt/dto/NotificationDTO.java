@@ -15,14 +15,13 @@ public class NotificationDTO {
     private String category;
     private NotificationState state;
 
-    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, Type type, String category, NotificationState state) {
+    public NotificationDTO(Long id, String title, String description, Long userId, String userName, String imagePath, String category, NotificationState state) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.userId = userId;
         this.userName = userName;
         this.imagePath = imagePath;
-        this.type = type;
         this.category = category;
         this.state = state;
     }

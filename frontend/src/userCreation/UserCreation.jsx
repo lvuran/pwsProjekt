@@ -22,12 +22,14 @@ function UserCreation() {
     const [error, setError] = useState("")
     const [submitted, setSubmitted] = useState(false)
     const [usernameTaken, setUsernameTaken] = useState(false)
+        const [emailTaken, setEmailTaken] = useState(false)
 
     const roleValid = role !== "";
     const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
     const birthdateValid = birthdate !== "" && new Date(birthdate) <= new Date();
     const passwordValid = password.length >= 8;
     const passwordsMatch = password === password2;
+    
 
     const isFormValid = () => {
         return roleValid &&
@@ -38,11 +40,57 @@ function UserCreation() {
             !usernameTaken &&
             address.trim() !== "" &&
             birthdateValid &&
+            !emailTaken &&
             phoneNum.trim() !== "" &&
             passwordValid &&
             password2 !== "" &&
             passwordsMatch;
     };
+
+    
+    const checkUsername = async () => {
+    const value = username.trim();
+
+    if (value === "") {
+        setUsernameTaken(false);
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            `http://localhost:8081/user/username-available/${username}`,
+            { withCredentials: true }
+        );
+
+        // Backend returns false if username is taken
+        setUsernameTaken(response.data === false);
+
+    } catch (err) {
+        console.error("Error checking username:", err);
+    }
+};
+
+  const checkEmail = async () => {
+    const value = email.trim();
+
+    if (value === "") {
+        setEmailTaken(false);
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            `http://localhost:8081/user/email-available/${email}`, {},
+            { withCredentials: true }
+        );
+
+        // Backend returns false if mail is taken
+        setEmailTaken(response.data === false);
+
+    } catch (err) {
+        console.error("Error checking mail:", err);
+    }
+};
 
     const createUser = async (e) => {
         e.preventDefault();
@@ -120,9 +168,8 @@ function UserCreation() {
                                 value={role}
                                 onChange={(e) => setRole(e.target.value)}
                             >
-                                <option value=""></option>
+                                <option value="ROLE_HUMANITARIAN">Humanitarna organizacija</option>
                                 <option value="ROLE_EDITOR">Urednik</option>
-                                <option value="ROLE_ADMIN">Administrator</option>
                                 <option value="ROLE_USER">Korisnik</option>
                             </select>
                             {submitted && !roleValid && <div className="invalid-feedback">Odaberite vrstu korisnika.</div>}
@@ -158,12 +205,25 @@ function UserCreation() {
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
                             <label htmlFor="email" className="form-label">Email:</label>
-                            <input
-                                type="email"
-                                className={`form-control ${submitted ? (emailValid ? "is-valid" : "is-invalid") : ""}`}
-                                id="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)} />
+                           <input
+    type="email"
+    className={`form-control ${
+        submitted
+            ? (emailValid && !emailTaken ? "is-valid" : "is-invalid")
+            : (emailTaken ? "is-invalid" : "")
+    }`}
+    id="email"
+    value={email}
+    onChange={(e) => {
+        setEmail(e.target.value);
+        setEmailTaken(false);
+    }}
+    onBlur={checkEmail}
+/> {emailTaken && (
+    <div className="invalid-feedback">
+        Email je već zauzet.
+    </div>
+)}
                             {submitted && email.trim() === "" && <div className="invalid-feedback">Email je obavezan.</div>}
                             {submitted && email.trim() !== "" && !emailValid && <div className="invalid-feedback">Unesite ispravan email.</div>}
                         </div>
@@ -172,12 +232,23 @@ function UserCreation() {
                     <div className="row h-100 justify-content-center align-items-center">
                         <div className="col-md-6">
                             <label htmlFor="username" className="form-label">Korisničko ime:</label>
-                            <input
+                           <input
                                 type="text"
-                                className={`form-control ${submitted ? (username.trim() === "" || usernameTaken ? "is-invalid" : "is-valid") : ""}`}
-                                id="username"
+                               className={`form-control ${
+        submitted
+            ? (username.trim() === "" || usernameTaken
+                ? "is-invalid"
+                : "is-valid")
+            : (usernameTaken ? "is-invalid" : "")
+    }`}id="username"
                                 value={username}
-                                onChange={(e) => { setUsername(e.target.value); setUsernameTaken(false); }} />
+                                onChange={(e) => { setUsername(e.target.value); setUsernameTaken(false); }}  onBlur={checkUsername} />
+                          
+                          {usernameTaken && (
+    <div className="invalid-feedback">
+        Korisničko ime je već zauzeto.
+    </div>
+)}
                             {submitted && username.trim() === "" && <div className="invalid-feedback">Korisničko ime je obavezno.</div>}
                             {submitted && usernameTaken && <div className="invalid-feedback">Korisničko ime je već zauzeto.</div>}
                         </div>
