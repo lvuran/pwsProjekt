@@ -7,6 +7,7 @@ import UserReportsTable from "../userReportsTable/UserReportsTable";
 import { useAuth } from "../context/AuthContext";
 import { HELP_TYPE_LABELS } from "../utils/helpTypes";
 import './ProfilePage.css'
+import UserRequestsTable from "../components/UserRequestsTable";
 
 function ProfilePage() {
     const navigate = useNavigate();
@@ -14,9 +15,11 @@ function ProfilePage() {
 
     const [profile, setProfile] = useState(null);
     const [original, setOriginal] = useState(null);
-    const [helpTypes, setHelpTypes] = useState([]);                 // only used by organizations
+    const [helpTypes, setHelpTypes] = useState([]);
     const [originalHelpTypes, setOriginalHelpTypes] = useState([]);
-    const [reports, setReports] = useState([]);                     // only used by normal users
+    const [reports, setReports] = useState([]);
+    const [requests, setRequests] = useState([]);                   // only used by normal users
+    const [requestsError, setRequestsError] = useState("");
 
     const [error, setError] = useState(null);
     const [reportsError, setReportsError] = useState("");
@@ -48,6 +51,14 @@ function ProfilePage() {
                     } catch (e) {
                         console.error("Error: ", e);
                         setReportsError("Could not load reports");
+                    }
+
+                    try {
+                        const q = await axios.get("http://localhost:8081/request/user", { withCredentials: true });  //dohvat zahtjeva korisnika
+                        setRequests(Array.isArray(q.data) ? q.data : []);
+                    } catch (e) {
+                        console.error("Error: ", e);
+                        setRequestsError("Could not load requests");
                     }
                 }
             } catch (e) {
@@ -336,6 +347,7 @@ function ProfilePage() {
 
 
             {isNormalUser && (
+                <>
                 <div className="card shadow-sm mt-4">
                     <div className="card-body">
                         <h4 className="mb-3">Moje prijave</h4>
@@ -343,6 +355,15 @@ function ProfilePage() {
                         <UserReportsTable data={reports} onEdit={editReport} onDelete={deleteReport} />
                     </div>
                 </div>
+
+                <div className="card shadow-sm mt-4">
+                    <div className="card-body">
+                        <h4 className="mb-3">Moji zahtjevi za pomoć</h4>
+                        {requestsError && <p className="text-danger">{requestsError}</p>}
+                        <UserRequestsTable data={requests} />
+                    </div>
+                </div>
+                </>
             )}
 
         </div>
