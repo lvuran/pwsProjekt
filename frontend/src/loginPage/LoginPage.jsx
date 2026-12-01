@@ -117,6 +117,14 @@ function LoginPage(){
         </div>
       </form>
 
+      <br></br>
+      <div className="col-md-12 text-center mb-2">
+          <button className="pagigumb" onClick={() => navigate("/reportPage")}>
+            Prijava katastrofe bez profila
+          </button>
+        </div>
+        <br></br>
+
       <div className="row h-100 justify-content-center align-items-center text-center">
         <p>Nemate profil? <Link to="/chooseRole">Registracija</Link></p>
       </div>
