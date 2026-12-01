@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
 
   const hasRole = (...roles) => user !== null && roles.includes(user.role);
 
-  // an organization that the admin has approved
+
   const isApprovedHumanitarian = user?.role === "ROLE_HUMANITARIAN" && accepted === "ACCEPTED";
 
   return (

@@ -48,7 +48,7 @@ const customIcon = L.icon({
 
 const ZAGREB = [45.815, 15.9819];
 
-// Listens for clicks on the map. Must be placed INSIDE <MapContainer>.
+
 function ClickHandler({ onMapClick }) {
   useMapEvents({
     click(e) {
@@ -68,8 +68,8 @@ function ReportPage() {
   const [description, setDescription] = useState("");
   const [place, setPlace] = useState("");
   const [address, setAddress] = useState("");
-  const [x, setX] = useState(null);   // latitude
-  const [y, setY] = useState(null);   // longitude
+  const [x, setX] = useState(null);
+  const [y, setY] = useState(null);
   const [status, setStatus] = useState("ACTIVE");
 
   const [online, setOnline] = useState(navigator.onLine);
@@ -168,7 +168,7 @@ function ReportPage() {
       console.log(reportDTO);
       if (isEdit) {
         await axios.patch(`http://localhost:8081/report/update`, reportDTO, { withCredentials: true }); //update reporta
-        navigate("/profilePage");      // change to your profile route
+        navigate("/profilePage");
       } else {
         await axios.post("http://localhost:8081/report/create", reportDTO, { withCredentials: true });  //novi report
         navigate("/homePage");

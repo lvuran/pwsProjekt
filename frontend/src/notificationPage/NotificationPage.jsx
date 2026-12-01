@@ -9,7 +9,7 @@ import { stripHtml } from "../utils/html";
 
 function NotificationPage() {
   const navigate = useNavigate();
-  const { id } = useParams();          // undefined when creating a new notification
+  const { id } = useParams();
   const isEdit = id !== undefined;
   const [selectedFile, setSelectedFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -18,7 +18,7 @@ function NotificationPage() {
   const [imagePath, setImagePath] = useState("");
   const [type, setType] = useState("");
   const [types, setTypes] = useState([]);
-  const [status, setStatus] = useState("ACTIVE");   // only used when editing
+  const [status, setStatus] = useState("ACTIVE");
 
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -39,7 +39,7 @@ function NotificationPage() {
     fetchTypes();
   }, []);
 
-  // when editing, load the existing notification into the inputs
+
   useEffect(() => {
     if (!isEdit) return;
 
@@ -101,7 +101,7 @@ function NotificationPage() {
     return typeValid && descriptionValid && titleValid ;
   };
 
-  // statusToSave is "ACTIVE", "DRAFT" or "INACTIVE"
+
   const saveNotification = async (statusToSave) => {
     setSubmitted(true);
     setError("");
@@ -110,7 +110,6 @@ function NotificationPage() {
       return;
     }
 
-    // id, userId and userName are NOT sent: the backend handles them
     const notificationDTO = {
       id: id,
       category: type,
@@ -152,7 +151,7 @@ function NotificationPage() {
     }
   };
 
-  // all hooks are above this line, so an early return is safe here
+
   if (loadingNotification) {
     return (
       <>

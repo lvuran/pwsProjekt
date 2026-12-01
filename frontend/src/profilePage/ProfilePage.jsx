@@ -18,7 +18,7 @@ function ProfilePage() {
     const [helpTypes, setHelpTypes] = useState([]);
     const [originalHelpTypes, setOriginalHelpTypes] = useState([]);
     const [reports, setReports] = useState([]);
-    const [requests, setRequests] = useState([]);                   // only used by normal users
+    const [requests, setRequests] = useState([]);
     const [requestsError, setRequestsError] = useState("");
 
     const [error, setError] = useState(null);
@@ -29,7 +29,7 @@ function ProfilePage() {
     const isHumanitarian = profile?.role === "ROLE_HUMANITARIAN";
     const isNormalUser = profile?.role === "ROLE_USER";
 
-    // load the profile first, then the data that depends on the role
+
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -76,7 +76,7 @@ function ProfilePage() {
         if (name === "username") setUsernameError(null);
     };
 
-    // adds the type if it isn't selected, removes it if it is
+
     const toggleHelpType = (type) => {
         if (helpTypes.includes(type)) {
             setHelpTypes(helpTypes.filter((t) => t !== type));
@@ -101,7 +101,7 @@ function ProfilePage() {
         }
     };
 
-    // true when the user fields were changed / when the help types were changed
+
     const userChanged = profile && JSON.stringify(profile) !== JSON.stringify(original);
     const typesChanged =
         [...helpTypes].sort().join(",") !== [...originalHelpTypes].sort().join(",");
@@ -125,7 +125,7 @@ function ProfilePage() {
             phoneNum: profile.phoneNum,
         };
 
-        // id, userId and acceptedRequests are NOT sent: the backend handles them
+
         const humanitarianDTO = {
             helpTypes: helpTypes,
         };
@@ -134,7 +134,7 @@ function ProfilePage() {
             if (userChanged) {
                 await axios.patch("http://localhost:8081/user/update", profileDTO, { withCredentials: true });  //update profila
                 setOriginal(profile);
-                refreshUser();   // keeps the header in sync (username can change)
+                refreshUser();
             }
             if (isHumanitarian && typesChanged) {
                 await axios.patch("http://localhost:8081/humanitarian/update", humanitarianDTO, { withCredentials: true });  //update organizacije
@@ -202,7 +202,7 @@ function ProfilePage() {
         }
     };
 
-    // all hooks are above this line, so an early return is safe here
+
     if (!profile) {
         return (
             <>
