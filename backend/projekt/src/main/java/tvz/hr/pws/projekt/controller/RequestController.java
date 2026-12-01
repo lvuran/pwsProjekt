@@ -50,7 +50,7 @@ public class RequestController {
         return ResponseEntity.ok(requestService.deactivateRequest(id));
     }
 
-    @GetMapping("user")
+    @GetMapping("/user")
     public ResponseEntity<List<RequestDTO>> getRequestByUser (Principal principal) {
         return ResponseEntity.ok(requestService.getAllRequestsByUser(principal.getName()));
     }
