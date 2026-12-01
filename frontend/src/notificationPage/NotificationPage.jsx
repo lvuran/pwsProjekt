@@ -117,7 +117,7 @@ function NotificationPage() {
       } else {
         await axios.post("http://localhost:8081/notification/create", notificationDTO, { withCredentials: true }); //nova obavijest
       }
-      navigate("/notifications");
+      navigate("/homePage/editor");
     } catch (e) {
       console.error("Greška u spremanju obavijesti: ", e);
       setError("Obavijest nije spremljena. Pokušajte ponovno.");

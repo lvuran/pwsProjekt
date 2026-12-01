@@ -1,4 +1,5 @@
 import { stripHtml } from "../utils/html";
+import { Link } from "react-router-dom";
 
 const PREVIEW_LENGTH = 60;
 
@@ -11,30 +12,31 @@ const STATUS_LABELS = {
 const AllNotificationsTable = ({ data }) => {
   return (
     <div className="table-responsive" style={{marginTop: "60px"}}>
-      <table className="table table-striped table-hover align-middle">
-        <thead>
-          <tr>
-            <th>Slika</th>
-            <th>Naslov</th>
-            <th>Tip</th>
-            <th>Opis</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+
           {data.map((n) => {
             const text = stripHtml(n.description);
             const preview = text.length > PREVIEW_LENGTH ? text.slice(0, PREVIEW_LENGTH) + "..." : text;
             return (
+                <>
+                <article className="post-card" key={n.id}>
+                        <div className="post-meta">
+                          <h2>{n.title}</h2>
+                          
+                            {n.imagePath && (
+                              <img src={n.imagePath} alt="" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
+                            )}
+                            <p>{preview}</p>
+                            {n.posted && (
+                                <span className="post-date">
+                                    {new Date(n.posted).toLocaleDateString('hr-HR')}
+                                </span>
+                            )}
+                        </div>
+                        <p>Kategorija: {n.category}</p>
 
-                <div className="container mt-4 mb-4" key={n.id}>
-                    {n.imagePath && (
-                    <img src={n.imagePath} alt="" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
-                  )}
-                  <h2>{n.title}</h2>
-                  <p>Kategorija: {n.category}</p>
-                  <p>{preview}</p>
-                </div>
+
+                    </article>
+                </>
 
             );
           })}
@@ -43,8 +45,7 @@ const AllNotificationsTable = ({ data }) => {
               <td colSpan="6" className="text-center text-muted">Nema obavijesti.</td>
             </tr>
           )}
-        </tbody>
-      </table>
+
     </div>
   );
 };
