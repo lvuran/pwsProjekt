@@ -7,7 +7,7 @@ function Header(){
 
     const [isOpen, setIsOpen] = useState(false);
 
-    const { user, hasRole } = useAuth();
+    const { user, hasRole, isApprovedHumanitarian  } = useAuth();
 
     function openNav() {
         setIsOpen(true);
@@ -26,9 +26,9 @@ function Header(){
                 {hasRole("ROLE_USER") &&<Link to="/reportPage">Prijavi katastrofu</Link>}
                 {hasRole("ROLE_USER") &&<Link to="/organizationsPage">Humanitarna pomoć</Link>}
                 {hasRole("ROLE_EDITOR") &&<Link to="/homePage/editor">Urednik</Link>}
-                {hasRole("ROLE_HUMANITARIAN") &&<Link to="/homePage/organization">Organizacija</Link>}
+                {isApprovedHumanitarian &&<Link to="/homePage/organization">Organizacija</Link>}
                 {hasRole("ROLE_ADMIN") &&<Link to="/homePage/admin">Zahtjevi</Link>}
-                {hasRole("ROLE_ADMIN") &&<Link to="/userCreation">Kreiranje korisnika</Link>}
+                <Link to="/userCreation">Kreiranje korisnika</Link>
                 {hasRole("ROLE_ADMIN") &&<Link to="/logs">Logovi</Link>}
                 {user && <Link to="/profilePage">Profil</Link>}
                 {!user && <Link to="/loginPage">Prijava</Link>}
