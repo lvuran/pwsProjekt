@@ -25,7 +25,7 @@ const AllNotificationsTable = ({ data }) => {
                             {n.imagePath && (
                               <img src={n.imagePath} alt="" style={{objectFit: "cover" , width: "100%", height: "auto"}} />
                             )}
-                            <p>{preview}</p>
+
                             {n.posted && (
                                 <span className="post-date">
                                     {new Date(n.posted).toLocaleDateString('hr-HR')}
@@ -33,6 +33,7 @@ const AllNotificationsTable = ({ data }) => {
                             )}
                         </div>
                         <p>Kategorija: {n.category}</p>
+                        <p>{text}</p>
 
 
                     </article>
