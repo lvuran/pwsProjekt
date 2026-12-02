@@ -30,6 +30,7 @@ import AdminHomePage from './adminHomePage/AdminHomePage.jsx'
 import InfoProjekt from './infoProjekt/InfoProjekt.jsx';
 import UserControlPage from './userControlPage/UserControlPage.jsx';
 import NotificationControl from './notificationControl/NotificationControl.jsx';
+import ProtectedRoute from './context/ProtectedRoute.jsx';
 
 
 const router= createBrowserRouter([
@@ -39,28 +40,28 @@ const router= createBrowserRouter([
   {path:'/userRegistrationPage', element:<RegistrationPage />},
   {path:'/humanitarianRegistrationPage', element:<HumanitarianRegistrationPage />},
   {path:'/chooseRole', element:<ChooseRolePage />},
-  {path:'/profilePage', element:<ProfilePage />},
-  {path:'/reportPage', element:<ReportPage />},
+  {path:'/profilePage', element:<ProtectedRoute><ProfilePage /></ProtectedRoute>},
+  {path:'/reportPage', element:<ProtectedRoute roles={["ROLE_USER"]}><ReportPage /></ProtectedRoute>},
   {path:'/reportPage/:id/edit', element:<ReportPage />},
   {path:'/posts/:id', element:<PostPage />},
-  {path:'/userCreation', element:<UserCreation />},
-  {path:'/logs', element:<LogsPage />},
-  {path:'/notificationPage', element:<NotificationPage />},
-  {path:'/myNotificationPage', element:<UserNotificationPage />},
-  {path:'/notificationPage/:id/edit', element:<NotificationPage />},
-  {path:'/organizationsPage', element:<OrganizationsPage />},
-  {path:'/request/new/:humanitarianId', element:<RequestPage />},
-  {path:'/request/:id', element:<RequestDetailsPage />},
-  {path:'/requests/incoming', element:<IncomingRequestsPage />},
-  {path:'/requests/accepted', element:<AcceptedRequestsPage />},
+  {path:'/userCreation', element:<ProtectedRoute roles={["ROLE_ADMIN"]}><UserCreation /></ProtectedRoute>},
+  {path:'/logs', element:<ProtectedRoute roles={["ROLE_ADMIN"]}><LogsPage /></ProtectedRoute>},
+  {path:'/notificationPage', element:<ProtectedRoute roles={["ROLE_EDITOR", "ROLE_ADMIN"]}><NotificationPage /></ProtectedRoute>},
+  {path:'/myNotificationPage', element:<ProtectedRoute roles={["ROLE_EDITOR"]}><UserNotificationPage /></ProtectedRoute>},
+  {path:'/notificationPage/:id/edit', element:<ProtectedRoute roles={["ROLE_EDITOR", "ROLE_ADMIN"]}><NotificationPage /></ProtectedRoute>},
+  {path:'/organizationsPage', element:<ProtectedRoute roles={["ROLE_USER"]}><OrganizationsPage /></ProtectedRoute>},
+  {path:'/request/new/:humanitarianId', element:<ProtectedRoute roles={["ROLE_USER"]}><RequestPage /></ProtectedRoute>},
+  {path:'/request/:id', element:<ProtectedRoute><RequestDetailsPage /></ProtectedRoute>},
+  {path:'/requests/incoming', element:<ProtectedRoute roles={["ROLE_HUMANITARIAN"]} requireApproved={true}><IncomingRequestsPage /></ProtectedRoute>},
+  {path:'/requests/accepted', element:<ProtectedRoute roles={["ROLE_HUMANITARIAN"]} requireApproved={true}><AcceptedRequestsPage /></ProtectedRoute>},
   {path:'/notifications', element:<AllNotificationsPage />},
-  {path:'/homePage/editor', element:<EditorHomePage />},
-  {path:'/homePage/organization', element:<OrganizationHomePage />},
-  {path:'/editor/typeControl', element:<EditorTypeControlPage />},
-  {path:'/homePage/admin', element:<AdminHomePage />},
+  {path:'/homePage/editor', element:<ProtectedRoute roles={["ROLE_EDITOR"]}><EditorHomePage /></ProtectedRoute>},
+  {path:'/homePage/organization', element:<ProtectedRoute roles={["ROLE_HUMANITARIAN"]} requireApproved={true}><OrganizationHomePage /></ProtectedRoute>},
+  {path:'/editor/typeControl', element:<ProtectedRoute roles={["ROLE_EDITOR"]}><EditorTypeControlPage /></ProtectedRoute>},
+  {path:'/homePage/admin', element:<ProtectedRoute roles={["ROLE_ADMIN"]}><AdminHomePage /></ProtectedRoute>},
   {path:'/information', element:<InfoProjekt /> },
-  {path:'/userControl', element:<UserControlPage /> },
-  {path: '/notificationControl', element: <NotificationControl />}
+  {path:'/userControl', element:<ProtectedRoute roles={["ROLE_ADMIN"]}><UserControlPage /></ProtectedRoute> },
+  {path: '/notificationControl', element: <ProtectedRoute roles={["ROLE_ADMIN"]}><NotificationControl /></ProtectedRoute> }
 ]);
 
 createRoot(document.getElementById('root')).render(
