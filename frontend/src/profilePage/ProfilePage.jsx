@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Header from "../header/Header";
-import { useNavigate } from "react-router-dom";
+import { redirect, useNavigate } from "react-router-dom";
 import UserReportsTable from "../userReportsTable/UserReportsTable";
 import { useAuth } from "../context/AuthContext";
 import { HELP_TYPE_LABELS } from "../utils/helpTypes";
@@ -29,6 +29,12 @@ function ProfilePage() {
     const isHumanitarian = profile?.role === "ROLE_HUMANITARIAN";
     const isNormalUser = profile?.role === "ROLE_USER";
 
+    const [currentPassword, setCurrentPassword] = useState("");
+const [newPassword, setNewPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
+
+const [passwordError, setPasswordError] = useState("");
+const [passwordSuccess, setPasswordSuccess] = useState("");
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -51,6 +57,7 @@ function ProfilePage() {
                     } catch (e) {
                         console.error("Error: ", e);
                         setReportsError("Could not load reports");
+                       
                     }
 
                     try {
@@ -64,6 +71,7 @@ function ProfilePage() {
             } catch (e) {
                 console.error("Error: ", e);
                 setError("Could not load profile");
+                 navigate("/loginPage");
             }
         };
         fetchProfile();
@@ -159,6 +167,59 @@ function ProfilePage() {
         setError(null);
         setSuccess(false);
     };
+
+    const changePassword = async () => {
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        setPasswordError("Please fill in all password fields.");
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        setPasswordError("New password must contain at least 8 characters.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        setPasswordError("New passwords do not match.");
+        return;
+    }
+
+    if (currentPassword === newPassword) {
+        setPasswordError("New password must be different from the current password.");
+        return;
+    }
+
+    try {
+        await axios.post(
+            "http://localhost:8081/user/changepassword",
+            {
+                currentPassword: currentPassword,
+                newPassword: newPassword
+            },
+            { withCredentials: true }
+        );
+
+        setPasswordSuccess("Password successfully changed!");
+
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+
+    } catch (e) {
+        console.error("Error changing password:", e);
+
+        if (e.response?.status === 400) {
+            setPasswordError(
+                e.response.data?.message || "Current password is incorrect or the new password is invalid."
+            );
+        } else {
+            setPasswordError("Could not change password. Please try again.");
+        }
+    }
+};
 
     const editReport = (id) => {
         navigate(`/reportPage/${id}/edit`);
@@ -345,6 +406,70 @@ function ProfilePage() {
             </div>
             </div>
 
+            <div className="card shadow-sm mt-4">
+    <div className="card-body">
+
+        <h4 className="mb-3">Change Password</h4>
+
+        <div className="mb-3">
+            <label htmlFor="currentPassword" className="form-label">
+                Current Password
+            </label>
+
+            <input
+                type="password"
+                id="currentPassword"
+                className="form-control"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+        </div>
+
+        <div className="mb-3">
+            <label htmlFor="newPassword" className="form-label">
+                New Password
+            </label>
+
+            <input
+                type="password"
+                id="newPassword"
+                className="form-control"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+            />
+        </div>
+
+        <div className="mb-3">
+            <label htmlFor="confirmPassword" className="form-label">
+                Confirm New Password
+            </label>
+
+            <input
+                type="password"
+                id="confirmPassword"
+                className="form-control"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+        </div>
+
+        {passwordError && (
+            <p className="text-danger">{passwordError}</p>
+        )}
+
+        {passwordSuccess && (
+            <p className="text-success">{passwordSuccess}</p>
+        )}
+
+        <button
+            className="btn btn-primary"
+            onClick={changePassword}
+        >
+            Change Password
+        </button>
+
+    </div>
+</div>
 
             {isNormalUser && (
                 <>
