@@ -28,6 +28,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import EditorTypeControlPage from './editorTypeControlPage/EditorTypeControlPage.jsx';
 import AdminHomePage from './adminHomePage/AdminHomePage.jsx'
 import InfoProjekt from './infoProjekt/InfoProjekt.jsx';
+import UserControlPage from './userControlPage/UserControlPage.jsx';
 
 
 const router= createBrowserRouter([
@@ -56,7 +57,8 @@ const router= createBrowserRouter([
   {path:'/homePage/organization', element:<OrganizationHomePage />},
   {path:'/editor/typeControl', element:<EditorTypeControlPage />},
   {path:'/homePage/admin', element:<AdminHomePage />},
-  {path:'/information', element:<InfoProjekt /> }
+  {path:'/information', element:<InfoProjekt /> },
+  {path:'/userControl', element:<UserControlPage /> }
 ]);
 
 createRoot(document.getElementById('root')).render(
