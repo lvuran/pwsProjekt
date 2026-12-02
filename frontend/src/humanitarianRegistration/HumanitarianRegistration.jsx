@@ -27,6 +27,7 @@ function HumanitarianRegistrationPage() {
     const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
     const passwordValid = password.length >= 8;
     const passwordsMatch = password === password2;
+    const phoneValid = /^(\+385|00385|0)\s?[1-9]\d{7,8}$/.test(phoneNum.replace(/[\s\-()]/g, ""));
 
     const isFormValid = () => {
         return name.trim() !== "" &&
@@ -35,7 +36,7 @@ function HumanitarianRegistrationPage() {
             !usernameTaken &&
             !emailTaken &&
             address.trim() !== "" &&
-            phoneNum.trim() !== "" &&
+            phoneValid &&
             passwordValid &&
             password2 !== "" &&
             passwordsMatch &&
@@ -230,11 +231,12 @@ function HumanitarianRegistrationPage() {
                             <label htmlFor="phoneNum" className="form-label">Broj telefona:</label>
                             <input
                                 type="tel"
-                                className={`form-control ${submitted ? (phoneNum.trim() === "" ? "is-invalid" : "is-valid") : ""}`}
+                                className={`form-control ${submitted ? (phoneValid ? "is-valid" : "is-invalid") : ""}`}
                                 id="phoneNum"
                                 value={phoneNum}
                                 onChange={(e) => setPhoneNum(e.target.value)} />
                             {submitted && phoneNum.trim() === "" && <div className="invalid-feedback">Broj telefona je obavezan.</div>}
+                            {submitted && phoneNum.trim() !== "" && !phoneValid && <div className="invalid-feedback">Unesite ispravan broj telefona (npr. 091 234 5678).</div>}
                         </div>
                     </div>
 
