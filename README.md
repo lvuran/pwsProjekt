@@ -14,11 +14,17 @@ nakon toga kada se pokrene Project Application sve potrebne tablice se generiraj
 
 Za pokretanje frontenda potrebno je instalirati node modules i pokrenuti server naredbom npm run dev
 
+Za dodjelu administratorske ovlasti potrebno je u bazi promijeniti role u ROLE_ADMIN
+
 # ULOGE
 ADMIN - pregled logova, upravljanje korisnicima, upravljanje javnim novostima, odobravanje statusa humanitarne organizacije
+
 HUMANITARNA ORGANIZACIJA - pregled, prihvaćanje ili odbijanje zahtjeva za dodjelu pomoci
+
 UREDNIK - upravljanje kategorijama novosti, upravljanje vlastitim novostima
+
 KORISNIK - pregled predanih zahtjeva, slanje i upravljanje vlastitim prijava
+
 GOST - slanje prijave, pregled novosti, pregled prijava
 
 # Vanjski servisi
