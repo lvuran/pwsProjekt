@@ -1,0 +1,42 @@
+.post-content img { 
+    max-width: 100%; height: auto; 
+}
+.post-content table { 
+    border-collapse: collapse; 
+}
+.post-content td, .post-content th { 
+    border: 1px solid #ccc; 
+    padding: 4px 8px; 
+    color: red;
+}
+.tekst{
+    align-items: start;
+    text-align: left;
+    margin-top: 55px;
+    padding: 20px;
+    overflow-wrap: break-word;
+}
+.post{
+    border: 1px solid #ccc; 
+    padding: 4px 8px;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+.post-type {
+    background: #e9f0ff;
+    color: #1d4ed8;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+    width: fit-content;
+    margin-top: 7px;
+}
+.back-link{
+    text-decoration: none;
+}
+
+@media screen and (min-width: 769px) {
+.tekst{
+    margin-top: 15px;
+}
+}

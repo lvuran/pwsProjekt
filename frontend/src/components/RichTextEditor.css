@@ -1,0 +1,16 @@
+.rich-text-editor {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Keep TinyMCE inside its Bootstrap column */
+.rich-text-editor .tox-tinymce {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+/* Prevent oversized images */
+.rich-text-editor .tox-edit-area img {
+  max-width: 100%;
+  height: auto;
+}

@@ -1,0 +1,86 @@
+/*---------------------------------------------- small screen*/
+.sidenav {
+  height: 100%;
+  width: 0;
+  position: fixed;
+  z-index: 3000;
+  top: 0;
+  left: 0;
+  background-color: #7c7d75;
+  overflow-x: hidden;
+  padding-top: 60px;
+  transition: 0.5s;
+  border-bottom: 1px solid black;
+
+}
+
+.sidenav.open {
+  width: 350px;
+  max-width: 100%;
+}
+
+.sidenav a {
+  padding: 5px;
+  text-decoration: none;
+  font-size: 25px;
+  color: white;
+  display: block;
+  transition: 0.5s;
+  white-space: nowrap;
+}
+
+.sidenav a:hover {
+  color: #dd700b;
+}
+
+
+
+.sidenav .closeButton {
+  position: absolute;
+  top: 0;
+  right: 25px;
+  font-size: 34px;
+  margin-left: 50px;
+}
+
+.openButton {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@media screen and (max-height: 450px) {
+  .sidenav { padding-top: 15px; }
+  .sidenav a { font-size: 18px; }
+}
+
+/* --------------------------------big screen */
+@media screen and (min-width: 769px) {
+  .sidenav {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    overflow: visible;
+    transition: none;
+  }
+
+  .sidenav.open {
+    width: 100%;
+  }
+
+  .sidenav a {
+    font-size: 18px;
+    padding: 15px 20px;
+  }
+
+  .sidenav .closeButton,
+  .openButton {
+    display: none;
+  }
+}
