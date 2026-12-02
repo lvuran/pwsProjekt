@@ -1,5 +1,6 @@
 import { stripHtml } from "../utils/html";
 import { Link } from "react-router-dom";
+import DOMPurify from 'dompurify'
 
 const PREVIEW_LENGTH = 60;
 
@@ -34,7 +35,7 @@ const AllNotificationsTable = ({ data }) => {
                             )}
                         </div>
                         <p>Kategorija: {n.category}</p>
-                        <p>{text}</p>
+                        <p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(n.description) }}></p>
                         <p>Autor: {n.userName}</p>
                         <p>Objavljeno: {new Date(n.time).toLocaleString("hr-HR")}</p>
 
