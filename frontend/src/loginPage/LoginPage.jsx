@@ -132,8 +132,8 @@ function LoginPage(){
 
     </div>
 
-    <div className="row">
-                    <div className="col-md-12 text-center">
+    <div className="row align-items-center justify-content-center mt-5 mb-5">
+                    <div className="col-md-8 text-center">
                         Ova stranica nudi Vam usluge pregleda prijavljenih katastrofa, prijave vlastitih katastrofa, te pregled svih obavijesti. Za prijavu vlastitih katastrofa i pregled obavijesti potrebno je imati korisnički račun. Ukoliko ga nemate, možete se registrirati ili prijaviti katastrofu bez profila.
                         Kao prijavljeni korisnik imate mogućnost uređivanja i brisanja vlastitih prijava, te traženje humanitarne pomoći od odobrenih organizacija.
                         U navigaciji na vrhu ili na lijevoj strani ekrana možete pronaći linkove za kretanje po web aplikaciji.

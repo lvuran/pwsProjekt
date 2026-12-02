@@ -144,7 +144,7 @@ function NotificationPage() {
             );
         }
 
-      navigate("/homePage/editor");
+      navigate(-1);
     } catch (e) {
       console.error("Greška u spremanju obavijesti: ", e);
       setError("Obavijest nije spremljena. Pokušajte ponovno.");
@@ -166,7 +166,9 @@ function NotificationPage() {
       <Header></Header>
       
       <div className="container mt-4 mb-4">
-        <Link to="/homePage/editor" className='back-link'>← Povratak</Link>
+        <button className="btn btn-link ps-0 back-link" onClick={() => navigate(-1)} style={{width: "100px"}}>
+          ← Povratak
+        </button>
         <br></br>
         <br></br>
 
@@ -261,7 +263,7 @@ function NotificationPage() {
               <button className="btn btn-primary me-2 mb-2" onClick={() => saveNotification(status)}>
               Spremi izmjene
             </button>
-            <button className="btn btn-secondary mb-2" onClick={() => navigate("/myNotificationPage")}>
+            <button className="btn btn-secondary mb-2" onClick={() => navigate(-1)}>
               Odustani
             </button>
             </div>
