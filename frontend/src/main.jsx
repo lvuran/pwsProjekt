@@ -29,6 +29,7 @@ import EditorTypeControlPage from './editorTypeControlPage/EditorTypeControlPage
 import AdminHomePage from './adminHomePage/AdminHomePage.jsx'
 import InfoProjekt from './infoProjekt/InfoProjekt.jsx';
 import UserControlPage from './userControlPage/UserControlPage.jsx';
+import NotificationControl from './notificationControl/NotificationControl.jsx';
 
 
 const router= createBrowserRouter([
@@ -58,7 +59,8 @@ const router= createBrowserRouter([
   {path:'/editor/typeControl', element:<EditorTypeControlPage />},
   {path:'/homePage/admin', element:<AdminHomePage />},
   {path:'/information', element:<InfoProjekt /> },
-  {path:'/userControl', element:<UserControlPage /> }
+  {path:'/userControl', element:<UserControlPage /> },
+  {path: '/notificationControl', element: <NotificationControl />}
 ]);
 
 createRoot(document.getElementById('root')).render(
