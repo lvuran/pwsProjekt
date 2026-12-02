@@ -14,6 +14,7 @@ import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.model.Humanitarian;
+import tvz.hr.pws.projekt.model.enumereation.Accepted;
 import tvz.hr.pws.projekt.model.enumereation.HelpType;
 import tvz.hr.pws.projekt.model.enumereation.Role;
 import tvz.hr.pws.projekt.repository.HumanitarianRepository;
@@ -85,6 +86,7 @@ public class UserServiceImpl implements UserService {
             Humanitarian humanitarian = new Humanitarian();
             humanitarian.setUser(user2.get());
             humanitarian.setHelpTypes(mapHelpTypes(helpTypes));
+            humanitarian.setAccepted(Accepted.UNDECIDED);
             humanitarianRepository.save(humanitarian);
         }
         return true;
