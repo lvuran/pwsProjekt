@@ -1,6 +1,7 @@
 package tvz.hr.pws.projekt.service;
 
 import tvz.hr.pws.projekt.dto.AppUserDTO;
+import tvz.hr.pws.projekt.dto.ChangePasswordDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
@@ -20,4 +21,5 @@ public interface UserService {
     Boolean adminDelete(Long id);
     Boolean checkMail(String name);
     Boolean changeRole(Long id, Role role);
+    Boolean changePassword(String username, ChangePasswordDTO dto);
 }

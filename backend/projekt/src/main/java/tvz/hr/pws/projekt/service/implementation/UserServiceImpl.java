@@ -1,12 +1,15 @@
 package tvz.hr.pws.projekt.service.implementation;
 
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import tvz.hr.pws.projekt.dto.AppUserDTO;
+import tvz.hr.pws.projekt.dto.ChangePasswordDTO;
 import tvz.hr.pws.projekt.dto.PasswordDTO;
 import tvz.hr.pws.projekt.dto.RoleDTO;
 import tvz.hr.pws.projekt.model.AppUser;
@@ -185,6 +188,39 @@ public class UserServiceImpl implements UserService {
             userRepository.save(user.get());
         }
         return true;
+    }
+
+    @Override
+    public Boolean changePassword(String username, ChangePasswordDTO dto) {
+        AppUser user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        if (!passwordEncoder.matches(
+                dto.getCurrentPassword(),
+                user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Current password is incorrect"
+            );
+        }
+
+        if (dto.getNewPassword() == null ||
+                dto.getNewPassword().length() < 8) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password must contain at least 8 characters"
+            );
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(dto.getNewPassword())
+        );
+
+        userRepository.save(user);
+        return Boolean.TRUE;
     }
 
     @Override

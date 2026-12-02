@@ -7,10 +7,7 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.*;
-import tvz.hr.pws.projekt.dto.AppUserDTO;
-import tvz.hr.pws.projekt.dto.PasswordDTO;
-import tvz.hr.pws.projekt.dto.RegistrationDTO;
-import tvz.hr.pws.projekt.dto.RoleDTO;
+import tvz.hr.pws.projekt.dto.*;
 import tvz.hr.pws.projekt.model.AppUser;
 import tvz.hr.pws.projekt.service.UserService;
 
@@ -105,4 +102,10 @@ public class AppUserController {
         return ResponseEntity.ok(userService.changeRole(id, role.getRole()));
     }
 
+    @Secured({"ROLE_USER","ROLE_HUMANITARIAN","ROLE_EDITOR","ROLE_ADMIN"})
+    @PostMapping("/changepassword")
+    public ResponseEntity<Boolean> changePassword(@RequestBody ChangePasswordDTO dto, Principal principal) {
+        String username = principal.getName();
+        return ResponseEntity.ok(userService.changePassword(username, dto));
+    }
 }
